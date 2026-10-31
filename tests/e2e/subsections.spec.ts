@@ -113,6 +113,9 @@ test("an owner moves a subsection up within its section", async ({ page }) => {
   await handle.focus();
   await page.keyboard.press("Space");
   await expect(handle).toHaveAttribute("aria-pressed", "true");
+  // dnd-kit announces the row's own place once it has measured the rows.
+  // An arrow pressed before that can move nothing (KRB-265).
+  await expect(page.getByText("La section Périmètre passe en position 2 sur 2.")).toBeAttached();
   await page.keyboard.press("ArrowUp");
   await expect(page.getByText("La section Périmètre passe en position 1 sur 2.")).toBeAttached();
   await page.keyboard.press("Space");
