@@ -19,19 +19,20 @@ Before: 30 flagged packages (9 high, 16 moderate, 5 low) from 5 high advisories.
 | GHSA-qx2v-qp2m-jg93, GHSA-fxqj-rqcc-2cmp | moderate | postcss 8.4.31 | `next` 15.5.27 | Same override |
 | GHSA-5c6j-r48x-rmvq | high | serialize-javascript 6.0.2 | `@ducanh2912/next-pwa` > `workbox-build` 7.1 > `@rollup/plugin-terser` 0.4.4 | Override `@rollup/plugin-terser` `^1.0.0` (serialize-javascript 7.1.2) |
 | GHSA-qj8w-gfj5-8c6v | moderate | serialize-javascript 6.0.2 | same path | Same override |
-| GHSA-vfj7-8cjw-p6xm | high | braces 3.0.3 | `@ducanh2912/next-pwa` > `fast-glob` > `micromatch`, and `tailwindcss` through `tailwindcss-animate` | `tailwindcss-animate` moved to devDependencies. The next-pwa path is accepted, see below |
+| GHSA-vfj7-8cjw-p6xm | high | braces 3.0.3 | `@ducanh2912/next-pwa` > `fast-glob` > `micromatch`, and `tailwindcss` through `tailwindcss-animate` | `tailwindcss-animate` moved to devDependencies. The next-pwa path was accepted, see below |
 | GHSA-rj75-hqrm-r3gf | moderate | postcss-selector-parser | `tailwindcss` through `tailwindcss-animate` | Gone from the production tree with the same move |
 
 `tailwindcss-animate` is only imported by `tailwind.config.ts`, at build time, like `tailwindcss`, which was already a dev dependency. Vercel and every CI job install dev dependencies before `next build`, so the build is unchanged.
 
-## Accepted: GHSA-vfj7-8cjw-p6xm (braces)
+## No longer reported: GHSA-vfj7-8cjw-p6xm (braces)
+
+Accepted from KRB-164 until 31 October 2026, when `npm audit` stopped reporting it, although braces is still 3.0.3. The entry left `.github/accepted-advisories.json` with KRB-266. If the advisory comes back, CI fails on it: check that the review below still holds before adding it again.
 
 - The advisory: braces up to 3.0.3 overflows the stack on deeply nested brace patterns and crashes the Node process. 3.0.3 is the latest release and there is no patched version. Every `micromatch` and every `fast-glob` version depends on it, so no override can remove it.
 - The path: `@ducanh2912/next-pwa` 10.2.9 > `fast-glob` 3.3.2 > `micromatch` 4.0.8 > `braces` 3.0.3.
 - Why it does not apply: next-pwa calls `fast-glob` only inside its `webpack()` hook, so only during `next build`. It lists the files in `public/` for the precache manifest, looks for a custom worker, and removes old `workbox-*.js` files. The patterns are written in next-pwa and in the `withPWAInit` block of `next.config.mjs`. No request, upload or other user input ever reaches a glob pattern.
 - At runtime: the Vercel server functions are traced from the routes and do not include next-pwa. The browser gets `sw.js` and `workbox-*.js`, built from the Workbox runtime packages, which do not use braces.
 - Worst case: a bad pattern in our own config crashes `next build`, which CI catches.
-- Review again by 2027-01-14 (the `expires` date in the list), or earlier when braces ships a fix or next-pwa is replaced by Serwist.
 
 ## Overrides in package.json
 
