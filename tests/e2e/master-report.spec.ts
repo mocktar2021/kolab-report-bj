@@ -234,6 +234,8 @@ test("an owner moves the last section to the top with the keyboard", async ({ pa
   await handle.focus();
   await page.keyboard.press("Space");
   await expect(handle).toHaveAttribute("aria-pressed", "true");
+  // Wait until the rows are measured, or the arrow can move nothing (KRB-265).
+  await expect(page.getByText("La section Recommandations passe en position 3 sur 3.")).toBeAttached();
   await page.keyboard.press("ArrowUp");
   await expect(page.getByText("La section Recommandations passe en position 2 sur 3.")).toBeAttached();
   await page.keyboard.press("ArrowUp");
