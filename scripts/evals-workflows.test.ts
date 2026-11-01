@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// The nightly evals skip a night with no AI change since the last night that
-// ran them (KRB-223). They must watch every file the PR gate watches, or a
+// The nightly evals skip a night with no AI change since the last full run
+// (KRB-223, KRB-269). They must watch every file the PR gate watches, or a
 // change merged through the gate would never get a full run.
 const gate = readFileSync(".github/workflows/evals-pr.yml", "utf8");
 const nightly = readFileSync(".github/workflows/evals.yml", "utf8");
@@ -41,7 +41,23 @@ describe("nightly evals scope", () => {
   });
 
   it("compares the settings in the job name it gives the golden set", () => {
-    expect(nightly).toContain("name: Golden set (settings ${{ needs.scope.outputs.settings }})");
+    expect(nightly).toContain("'Golden set' }} (settings ${{ needs.scope.outputs.settings }})");
     expect(nightlyCheck()).toContain('"Golden set (settings $SETTINGS)"');
+  });
+
+  it("takes a full manual run as a base, never a partial one", () => {
+    const check = nightlyCheck();
+    expect(check).toContain('.event == "workflow_dispatch"');
+    expect(check).toContain("branch=$BRANCH");
+    expect(check).toContain('startswith("Golden set, partial") | not');
+    // The job is partial with a case list, without the judge or on another tier.
+    expect(nightly).toContain("inputs.cases != ''");
+    expect(nightly).toContain("inputs.judge == 'no'");
+    expect(nightly).toContain("inputs.tier != 'template'");
+    expect(nightly).toContain("'Golden set, partial'");
+  });
+
+  it("does not run a night for a new baseline alone", () => {
+    expect(nightlyCheck()).toContain("':(exclude)evals/baseline'");
   });
 });
