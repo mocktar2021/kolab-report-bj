@@ -133,7 +133,7 @@ The options combine: the PR job runs `--subset pr --judge --budget-usd 2 --budge
 - `src/lib/ai/context/` (context builder);
 - `src/lib/ai/generate.ts` (repair logic);
 - `src/lib/ai/models.ts` (default model ids and settings);
-- `evals/`, `scripts/build-evals.mjs` or the workflow itself;
+- `evals/`, `scripts/build-evals.mjs` or the workflow itself. The Markdown pages and `evals/baseline/` don't count: a page changes no run, and a new baseline comes from a full run that already compared (KRB-272);
 - an `AI_MODEL` or `AI_MODEL_FAST` line of `.env.example`.
 
 If none changed, the job stops with a notice and posts nothing. Otherwise:
@@ -194,7 +194,7 @@ How the comparison works:
 
 `.github/workflows/evals.yml` runs at 03:17 UTC on the default branch, on a night after an AI change only (KRB-223): the full golden set with the judge, compared with `evals/baseline/production.json`. A full run costs about 0.55 USD through the Batch API (about 1.10 USD at standard prices). Its first job, **What to run**, finds the last full run of the golden set on `master`, passed or failed, and compares `master` with that run's commit. A full run is a night, or a manual run with the default inputs: whole set, judge on, template tier (KRB-269). The night goes on when one of these changed since then:
 
-- a file the PR gate watches: a migration that touches `prompt_library`, the output schemas, the context builder, the repair logic, `models.ts`, `evals/` (but not `evals/baseline/`: a new baseline comes from a full run on the same code), `scripts/build-evals.mjs`, a model id in `.env.example`. `scripts/evals-workflows.test.ts` fails when the gate watches a file the nightly run does not;
+- a file the PR gate watches: a migration that touches `prompt_library`, the output schemas, the context builder, the repair logic, `models.ts`, `evals/` (but not `evals/baseline/` nor the Markdown pages there: a new baseline comes from a full run on the same code, and a page changes no run), `scripts/build-evals.mjs`, a model id in `.env.example`. `scripts/evals-workflows.test.ts` fails when the gate watches a file the nightly run does not;
 - the version of `ai` or of an `@ai-sdk/` package in `package.json`;
 - one of the variables `AI_PROVIDER`, `AI_MODEL`, `AI_MODEL_FAST`, `AI_EVAL_JUDGE_MODEL`, `AI_MAX_INPUT_TOKENS`, `AI_CONTEXT_WINDOW_TOKENS` and `AI_REDACT_PII`. Their fingerprint is in the name of the golden set job, for example "Golden set (settings 1a2b3c4d)", and the next night compares it.
 
@@ -220,7 +220,7 @@ How it works (`evals/lib/batch.ts`):
 
 1. Check the run: gate passed, every case ran (no budget skip), full set, judge on, and the model in the summary is the production one.
 2. Take `baseline.json`: from its `eval-reports` artifact, or from the run log, where the **Summary** step prints it in a folded `baseline.json` group (KRB-160).
-3. Copy it to `evals/baseline/production.json` and open a PR that contains only that file, with the link to the run. The PR eval gate starts on it because it touches `evals/`: cancel that run. The file comes from a full run that already compared, and a second run costs about 0.50 USD for nothing new. The gate is not a required check, and the next night skips a baseline-only change.
+3. Copy it to `evals/baseline/production.json` and open a PR that contains only that file, with the link to the run. Neither the PR gate nor the next night runs for it (KRB-269, KRB-272): the file comes from a full run that already compared.
 
 Refresh it after a prompt or model change has shipped to production, after adding golden cases, and after changing the judge model. Never to get a failing PR through. `evals/baseline/README.md` has the same steps.
 

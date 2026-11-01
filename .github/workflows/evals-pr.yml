@@ -14,7 +14,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     # Only PRs that touch these files start a runner (KRB-220). The first step
     # narrows the migrations to those that change prompt_library. Not a
-    # required check, so a PR without these files merges without it.
+    # required check, so a PR without these files merges without it. The
+    # Markdown pages and the baseline under evals/ change nothing the run
+    # measures, so they don't start it (KRB-272).
     paths:
       - "supabase/migrations/**"
       - "src/lib/ai/schemas.ts"
@@ -23,6 +25,8 @@ on:
       - "src/lib/ai/generate.ts"
       - "src/lib/ai/models.ts"
       - "evals/**"
+      - "!evals/**/*.md"
+      - "!evals/baseline/**"
       - "scripts/build-evals.mjs"
       - ".github/workflows/evals-pr.yml"
       - ".env.example"
@@ -74,7 +78,7 @@ jobs:
           if changed src/lib/ai/context; then add "context builder"; fi
           if changed src/lib/ai/generate.ts; then add "repair logic"; fi
           if changed src/lib/ai/models.ts; then add "model settings"; fi
-          if changed evals scripts/build-evals.mjs .github/workflows/evals-pr.yml; then add "evals"; fi
+          if changed evals ':(exclude)evals/*.md' ':(exclude)evals/baseline' scripts/build-evals.mjs .github/workflows/evals-pr.yml; then add "evals"; fi
           model_from_pr=false
           if git diff -U0 "$range" -- .env.example | grep -E '^[+-]AI_MODEL(_FAST)?=' > /dev/null; then
             add "model ids in .env.example"
