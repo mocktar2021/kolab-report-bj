@@ -16,7 +16,15 @@ function gatePaths(): string[] {
     if (!path) break;
     paths.push(path);
   }
-  return paths.filter((path) => path !== ".github/workflows/evals-pr.yml");
+  // A "!" entry takes files out of the one before it (KRB-272).
+  return paths.filter((path) => path !== ".github/workflows/evals-pr.yml" && !path.startsWith("!"));
+}
+
+/** The script of the PR gate's step that decides whether the PR runs the evals. */
+function gateCheck(): string {
+  const start = gate.indexOf("- name: Check what the PR changes");
+  const end = gate.indexOf("- name:", start + 1);
+  return start >= 0 && end > start ? gate.slice(start, end) : "";
 }
 
 /** The script of the nightly step that decides whether the night runs. */
@@ -59,5 +67,14 @@ describe("nightly evals scope", () => {
 
   it("does not run a night for a new baseline alone", () => {
     expect(nightlyCheck()).toContain("':(exclude)evals/baseline'");
+  });
+
+  it("leaves the Markdown pages and the baseline out of the PR gate and the night (KRB-272)", () => {
+    expect(gate).toContain('- "!evals/**/*.md"');
+    expect(gate).toContain('- "!evals/baseline/**"');
+    for (const check of [gateCheck(), nightlyCheck()]) {
+      expect(check).toContain("':(exclude)evals/*.md'");
+      expect(check).toContain("':(exclude)evals/baseline'");
+    }
   });
 });
