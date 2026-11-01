@@ -1692,7 +1692,7 @@ export type Database = {
           generations: number | null;
           mean_edit_ratio: number | null;
           mean_latency_ms: number | null;
-          model: string | null;
+          model: string;
           prompt_version_id: string | null;
           repaired: number | null;
           succeeded: number | null;
@@ -1700,7 +1700,7 @@ export type Database = {
           thumbs_up: number | null;
           total_cost: number | null;
           total_tokens: number | null;
-          workspace_id: string | null;
+          workspace_id: string;
         };
         ComputedFields: never;
         Relationships: [
@@ -1730,14 +1730,14 @@ export type Database = {
       prompt_templates: {
         Row: {
           description: string | null;
-          id: string | null;
+          id: string;
           latest_version: number | null;
-          output_schema: string | null;
+          output_schema: string;
           state: Database["public"]["Enums"]["prompt_status"] | null;
-          status: Database["public"]["Enums"]["prompt_status"] | null;
-          template_key: string | null;
-          title: string | null;
-          version: number | null;
+          status: Database["public"]["Enums"]["prompt_status"];
+          template_key: string;
+          title: string;
+          version: number;
           version_count: number | null;
           workspace_id: string | null;
         };
@@ -1759,9 +1759,9 @@ export type Database = {
           in_progress_sections: number | null;
           last_activity_at: string | null;
           not_started_sections: number | null;
-          report_id: string | null;
+          report_id: string;
           total_sections: number | null;
-          workspace_id: string | null;
+          workspace_id: string;
         };
         ComputedFields: never;
         Relationships: [
