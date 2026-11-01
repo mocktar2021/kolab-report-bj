@@ -1,5 +1,5 @@
 import "server-only";
-import type { ExportFormat } from "@/lib/export/types";
+import { EXPORT_FORMATS, type ExportFormat } from "@/lib/export/types";
 import { createClient } from "@/lib/supabase/server";
 
 // Exports of a master report (Story KRB-18). The files live in the private
@@ -48,7 +48,7 @@ export async function listReportExports(reportId: string, limit = 10): Promise<R
   return (data ?? []).map((row) => ({
     id: row.id,
     kind: row.kind === "final" ? "final" : "manual",
-    format: row.format === "pdf" ? "pdf" : "docx",
+    format: EXPORT_FORMATS.find((format) => format === row.format) ?? "docx",
     withAnnexes: row.with_annexes,
     fileName: row.file_name,
     sizeBytes: Number(row.size_bytes),

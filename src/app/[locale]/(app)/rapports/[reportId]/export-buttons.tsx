@@ -7,7 +7,7 @@ import { FileDown, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ExportFormat } from "@/lib/export/types";
 
-const FORMATS: readonly ExportFormat[] = ["docx", "pdf"];
+const FORMATS: readonly ExportFormat[] = ["docx", "pdf", "pptx"];
 
 const ERROR_KEYS = [
   "invalidInput",
@@ -61,10 +61,11 @@ type ExportButtonsProps = {
 };
 
 /**
- * "Exporter en .docx" and "Exporter en PDF", for owners and admins. The server
- * builds the file, which can take a few seconds: both buttons wait meanwhile.
- * The box under them adds the "Annexes" page, the list of each section's
- * files (KRB-215). It starts ticked.
+ * "Exporter en .docx", "Exporter en PDF" and "Présentation (.pptx)" (KRB-249),
+ * for owners and admins. The server builds the file, which can take a few
+ * seconds: every button waits meanwhile. The box under them adds the
+ * "Annexes" page, the list of each section's files (KRB-215), to the .docx
+ * and the PDF. It starts ticked.
  */
 export function ExportButtons({ reportId, hourlyLimit, onDownload = startDownload }: ExportButtonsProps) {
   const t = useTranslations("ReportExport");

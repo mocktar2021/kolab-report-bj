@@ -53,13 +53,14 @@ async function loadReportDeliverables(supabase: Client, reportId: string): Promi
 /**
  * The report as `supabase` reads it (RLS applies), or null when a read fails.
  * With `withAnnexes`, each section also lists its uploaded files (KRB-215).
- * The images its sections show (KRB-216) are read with the same rights.
+ * The images its sections show (KRB-216) are read with the same rights,
+ * unless `withImages` is false: the slide deck (KRB-249) has text only.
  */
 export async function loadExportDocument(
   supabase: Client,
   report: ExportedReport,
   generatedAt: Date,
-  { withAnnexes }: { withAnnexes: boolean },
+  { withAnnexes, withImages = true }: { withAnnexes: boolean; withImages?: boolean },
 ): Promise<ExportDocument | null> {
   const [{ data: sections }, { data: workspace }, members, deliverables] = await Promise.all([
     supabase
@@ -76,11 +77,13 @@ export async function loadExportDocument(
   const ordered = outline(
     sections.map((section) => ({ ...section, parentId: section.parent_id, createdAt: section.created_at })),
   );
-  const images = await loadExportImages(
-    supabase,
-    report,
-    ordered.map((section) => ({ id: section.id, markdown: section.content })),
-  );
+  const images = withImages
+    ? await loadExportImages(
+        supabase,
+        report,
+        ordered.map((section) => ({ id: section.id, markdown: section.content })),
+      )
+    : new Map();
   const filesBySection = new Map<string, DeliverableRow[]>();
   for (const file of deliverables) {
     const files = filesBySection.get(file.section_id);

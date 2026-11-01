@@ -111,7 +111,9 @@ describe("ExportButtons", () => {
     );
     const user = userEvent.setup();
     const { pdf } = renderButtons();
-    const box = screen.getByRole("checkbox", { name: "Inclure la liste des livrables en annexe" });
+    const box = screen.getByRole("checkbox", {
+      name: "Inclure la liste des livrables en annexe (Word et PDF)",
+    });
     expect(box).toBeChecked();
 
     box.focus();
@@ -124,7 +126,7 @@ describe("ExportButtons", () => {
     });
 
     // Ticked again, the next export has the annexes.
-    await user.click(screen.getByText("Inclure la liste des livrables en annexe"));
+    await user.click(screen.getByText("Inclure la liste des livrables en annexe (Word et PDF)"));
     expect(box).toBeChecked();
     await waitFor(() => expect(pdf).toHaveAttribute("aria-disabled", "false"));
     await user.click(pdf);

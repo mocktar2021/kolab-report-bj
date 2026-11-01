@@ -5,7 +5,7 @@ import { pdfText, squash } from "../../src/lib/export/test-pdf-text";
 import { adminClient, createTestUser, createWorkspaceFor, type TestUser } from "./supabase";
 
 // KRB-18: the master report. Every section in order with its text, keyboard
-// reordering for managers, edit links for experts, and the .docx and PDF
+// reordering for managers, edit links for experts, and the .docx, PDF and .pptx
 // exports, with or without the list of files in annex (KRB-215). The export
 // tests need the Storage container (CI only).
 test.describe.configure({ mode: "serial" });
@@ -140,6 +140,21 @@ async function docxText(bytes: Buffer): Promise<string> {
     .map((paragraph) => [...paragraph.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join(""))
     .join("\n")
     .replaceAll("&apos;", "'");
+}
+
+/** The text of the slides of a .pptx (KRB-249), in slide order, one line per slide. */
+async function pptxText(bytes: Buffer): Promise<string> {
+  const zip = await JSZip.loadAsync(bytes);
+  const slides = Object.keys(zip.files)
+    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+    .sort((a, b) => Number(a.match(/(\d+)\.xml$/)?.[1]) - Number(b.match(/(\d+)\.xml$/)?.[1]));
+  const texts = await Promise.all(
+    slides.map(async (name) => {
+      const xml = (await zip.file(name)?.async("string")) ?? "";
+      return [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join(" ");
+    }),
+  );
+  return texts.join("\n").replaceAll("&apos;", "'");
 }
 
 /** What follows the "Annexes" title, which ends the file, or "" without it. */
@@ -286,6 +301,7 @@ test("an expert reads every section and edits only their own", async ({ page }) 
   }
   await expect(main.getByRole("button", { name: /^Déplacer la section/ })).toHaveCount(0);
   await expect(main.getByRole("button", { name: /^Exporter en/ })).toHaveCount(0);
+  await expect(main.getByRole("button", { name: "Présentation (.pptx)" })).toHaveCount(0);
   await expect(main.getByRole("heading", { name: "Exports récents" })).toHaveCount(0);
   await expect(main.getByRole("combobox")).toHaveCount(0);
 
@@ -309,12 +325,16 @@ test("an expert's export request is refused", async ({ page }) => {
 });
 
 // Needs the Storage container, which the local stack here does not run: CI only.
-test("an owner exports the report as .docx and PDF and finds them in Exports récents", async ({ page }) => {
+test("an owner exports the report as .docx, PDF and .pptx and finds them in Exports récents", async ({
+  page,
+}) => {
   await signIn(page, setup.owner);
   await page.goto(reportUrl());
   const { main } = regions(page);
   // The files go in annex unless the box is unticked (KRB-215).
-  const annexBox = main.getByRole("checkbox", { name: "Inclure la liste des livrables en annexe" });
+  const annexBox = main.getByRole("checkbox", {
+    name: "Inclure la liste des livrables en annexe (Word et PDF)",
+  });
   await expect(annexBox).toBeChecked();
 
   async function exportAs(button: string, extension: string, magic: string) {
@@ -359,13 +379,22 @@ test("an owner exports the report as .docx and PDF and finds them in Exports ré
   expect(annexPart(plain)).toBe("");
   expect(plain).not.toContain("plan-du-siege.pdf");
 
-  // The three files show in "Exports récents" with a download link, and say
-  // which ones have the annexes.
+  // The slide deck (KRB-249): a cover, the contents and one slide per
+  // section, numbered as in the report, and never the annexes.
+  const deck = await pptxText(await exportAs("Présentation (.pptx)", "pptx", "PK"));
+  expect(deck).toContain("Sommaire");
+  expectInOrder(deck, order.map(numbered));
+  expect(deck).not.toContain("plan-du-siege.pdf");
+
+  // The four files show in "Exports récents" with a download link, and say
+  // which ones have the annexes. The deck says neither.
   const recent = main.getByRole("region", { name: "Exports récents" });
-  await expect(recent.getByRole("listitem")).toHaveCount(3);
-  await expect(recent.getByRole("listitem").nth(0)).toContainText("sans annexes");
-  await expect(recent.getByRole("listitem").nth(1)).toContainText("avec annexes");
+  await expect(recent.getByRole("listitem")).toHaveCount(4);
+  await expect(recent.getByRole("listitem").nth(0)).toContainText("PowerPoint (.pptx)");
+  await expect(recent.getByRole("listitem").nth(0)).not.toContainText("annexes");
+  await expect(recent.getByRole("listitem").nth(1)).toContainText("sans annexes");
   await expect(recent.getByRole("listitem").nth(2)).toContainText("avec annexes");
+  await expect(recent.getByRole("listitem").nth(3)).toContainText("avec annexes");
   await expect(recent.getByRole("link", { name: /^Télécharger .+\.pdf$/ })).toHaveAttribute(
     "href",
     /^\/api\/exports\/[0-9a-f-]{36}$/,
@@ -382,5 +411,6 @@ test("an owner exports the report as .docx and PDF and finds them in Exports ré
     { format: "docx", with_annexes: true },
     { format: "pdf", with_annexes: true },
     { format: "docx", with_annexes: false },
+    { format: "pptx", with_annexes: false },
   ]);
 });

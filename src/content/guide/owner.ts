@@ -202,6 +202,7 @@ export const ownerPart: GuidePart = {
           ],
         },
         "Pour télécharger le rapport, cliquez sur **Exporter en .docx** ou **Exporter en PDF** en haut de la page. Le téléchargement commence dès que le fichier est prêt. La liste **Exports récents** garde les derniers fichiers. Un rapport trop long pour un PDF s'exporte en .docx.",
+        "Pour présenter le rapport au client, cliquez sur **Présentation (.pptx)**. Vous obtenez un diaporama : une page de titre, le sommaire, puis une diapositive par section avec les premières phrases de son texte. Le texte complet de chaque section est dans les notes de sa diapositive. Terminez le diaporama dans PowerPoint, Google Slides ou LibreOffice.",
         "Les images du texte des sections sont reprises dans les deux formats, à la largeur du texte, avec leur légende en italique. Un export reprend au plus 50 images, 40 Mo d'images en tout et 10 Mo par image. Au-delà, ou pour une image supprimée, le fichier montre la légende de l'image et la raison.",
         "Sous les boutons, la case **Inclure la liste des livrables en annexe** est cochée par défaut. Le fichier se termine alors par une page **Annexes** : pour chaque section qui a des livrables, dans l'ordre du rapport, le nom de chaque fichier, la personne qui l'a ajouté et la date d'ajout. Décochez la case pour un fichier sans cette page. Dans **Exports récents**, chaque fichier indique « avec annexes » ou « sans annexes ».",
         {

@@ -3,10 +3,10 @@ import type { SectionStatus } from "@/lib/sections";
 import type { ImageFormat } from "./image-header";
 
 // What an export of a master report holds (Story KRB-18). The route reads
-// the report with the user's rights and hands this to the .docx or PDF
+// the report with the user's rights and hands this to the .docx, PDF or .pptx
 // builder, which only formats it: no database access in the builders.
 
-export const EXPORT_FORMATS = ["docx", "pdf"] as const;
+export const EXPORT_FORMATS = ["docx", "pdf", "pptx"] as const;
 
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
@@ -75,4 +75,5 @@ export type NumberedSection = ReturnType<typeof numberedSections>[number];
 export const EXPORT_MIME_TYPES: Record<ExportFormat, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 };

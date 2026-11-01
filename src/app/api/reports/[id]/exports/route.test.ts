@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireWorkspaceRole } from "@/lib/workspaces/server";
 import { POST } from "./route";
 
-// The annexes option of the export route (KRB-215). The rest of the route
+// The annexes option of the export route (KRB-215) and the slide deck
+// (KRB-249). The rest of the route
 // runs end to end in tests/e2e/master-report.spec.ts.
 
 vi.mock("@/lib/log", () => ({
@@ -76,6 +77,7 @@ describe("POST /api/reports/[id]/exports with annexes (KRB-215)", () => {
     // The files are read with the user's client (RLS), never the service role.
     expect(loadExportDocument).toHaveBeenCalledWith(userClient, REPORT, expect.any(Date), {
       withAnnexes: true,
+      withImages: true,
     });
     expect((await response.json()).fileName).toMatch(/^[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.pdf$/);
   });
@@ -90,9 +92,26 @@ describe("POST /api/reports/[id]/exports with annexes (KRB-215)", () => {
     );
     expect(loadExportDocument).toHaveBeenCalledWith(userClient, REPORT, expect.any(Date), {
       withAnnexes: false,
+      withImages: true,
     });
     // Same file name either way.
     expect((await response.json()).fileName).toMatch(/^[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.docx$/);
+  });
+
+  it("builds a slide deck without annexes or images, whatever the box says (KRB-249)", async () => {
+    const response = await post({ format: "pptx", withAnnexes: true });
+
+    expect(response.status).toBe(201);
+    expect(rpc).toHaveBeenCalledWith(
+      "claim_report_export",
+      expect.objectContaining({ p_format: "pptx", p_with_annexes: false }),
+    );
+    expect(loadExportDocument).toHaveBeenCalledWith(userClient, REPORT, expect.any(Date), {
+      withAnnexes: false,
+      withImages: false,
+    });
+    expect(buildExport).toHaveBeenCalledWith(DOC, "pptx");
+    expect((await response.json()).fileName).toMatch(/^[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.pptx$/);
   });
 
   it("refuses an option that is not true or false, before claiming anything", async () => {

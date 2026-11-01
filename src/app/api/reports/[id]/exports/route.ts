@@ -11,10 +11,11 @@ import { MANAGER_ROLES } from "@/lib/workspaces/roles";
 import { uuidSchema } from "@/lib/workspaces/schemas";
 import { requireWorkspaceRole } from "@/lib/workspaces/server";
 
-// "Exporter en .docx" and "Exporter en PDF" (Story KRB-18): reserves an export
-// (one at a time per person, 20 an hour, failures included), builds the file
-// from the report as the user reads it (RLS), stores it in the private
-// "exports" bucket, and answers with the download link.
+// "Exporter en .docx", "Exporter en PDF" (Story KRB-18) and "Présentation
+// (.pptx)" (KRB-249): reserves an export (one at a time per person, 20 an
+// hour, failures included), builds the file from the report as the user reads
+// it (RLS), stores it in the private "exports" bucket, and answers with the
+// download link.
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +40,10 @@ export const POST = withRequestId(async (request: Request, { params }: { params:
   if (!uuidSchema.safeParse(id).success) return failure(404, "notFound");
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return failure(400, "invalidInput");
-  const { format, withAnnexes } = body.data;
+  const { format } = body.data;
+  // The slide deck has text only: no annexes, no images.
+  const slides = format === "pptx";
+  const withAnnexes = slides ? false : body.data.withAnnexes;
   const reportId = id.toLowerCase();
 
   // RLS hides reports of other workspaces.
@@ -82,7 +86,7 @@ export const POST = withRequestId(async (request: Request, { params }: { params:
     return failure(status, error);
   };
 
-  const doc = await loadExportDocument(supabase, report, generatedAt, { withAnnexes });
+  const doc = await loadExportDocument(supabase, report, generatedAt, { withAnnexes, withImages: !slides });
   if (!doc) return fail(500, "generic");
 
   let file: Buffer;
