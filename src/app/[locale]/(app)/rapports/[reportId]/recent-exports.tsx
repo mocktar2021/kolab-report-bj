@@ -16,7 +16,7 @@ const DATE_FORMAT = {
   minute: "2-digit",
 } as const;
 
-/** The latest .docx and PDF files of the report, for owners and admins. */
+/** The latest .docx, PDF and .pptx files of the report, for owners and admins. */
 export function RecentExports({ exports }: { exports: readonly RecentExport[] }) {
   const t = useTranslations("ReportExport");
   const format = useFormatter();
@@ -62,7 +62,10 @@ export function RecentExports({ exports }: { exports: readonly RecentExport[] })
                   </span>
                 ) : null}
                 <span>{t(`formats.${file.format}`)}</span>
-                <span>{file.withAnnexes ? t("recentWithAnnexes") : t("recentWithoutAnnexes")}</span>
+                {/* A slide deck never has annexes (KRB-249). */}
+                {file.format === "pptx" ? null : (
+                  <span>{file.withAnnexes ? t("recentWithAnnexes") : t("recentWithoutAnnexes")}</span>
+                )}
                 <span>{formatFileSize(file.sizeBytes, format)}</span>
                 <time dateTime={file.createdAt}>
                   {format.dateTime(new Date(file.createdAt), DATE_FORMAT)}

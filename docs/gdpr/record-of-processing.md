@@ -103,7 +103,7 @@ Not masked: names of people, postal addresses, other identity or tax numbers, da
 | Field | Entry |
 | --- | --- |
 | Role | Processor for the firm (assumption to confirm) |
-| Purpose | Let owners and admins download a report as `.docx` or PDF, and keep a PDF snapshot of a report when it becomes final |
+| Purpose | Let owners and admins download a report as `.docx`, PDF or a `.pptx` slide deck (KRB-249), and keep a PDF snapshot of a report when it becomes final |
 | Legal basis | Set by the firm, as controller |
 | Data subjects | Members (each section's assignee is printed: "Responsable : name", and with the annexes, who added each deliverable), and anyone named in the report |
 | Data categories | `report_exports`: who exported, when, format, with or without the annexes (`with_annexes`, KRB-215), file name, size, number of sections, kind (`manual` or `final`), the status change of a final snapshot. Files in the `exports` bucket: the report content and, with the annexes, the name of each deliverable, who added it and when. |

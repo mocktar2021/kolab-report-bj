@@ -763,9 +763,10 @@
   "ReportExport": {
     "docx": "Exporter en .docx",
     "pdf": "Exporter en PDF",
+    "pptx": "Présentation (.pptx)",
     "pending": "Préparation du fichier. Cela peut prendre quelques secondes.",
     "ready": "Fichier {fileName} prêt, le téléchargement commence.",
-    "withAnnexes": "Inclure la liste des livrables en annexe",
+    "withAnnexes": "Inclure la liste des livrables en annexe (Word et PDF)",
     "errors": {
       "invalidInput": "La demande d'export n'est pas valide. Rechargez la page puis réessayez.",
       "forbidden": "Seuls les propriétaires et administrateurs peuvent exporter ce rapport.",
@@ -776,11 +777,12 @@
       "generic": "L'export n'a pas abouti. Réessayez dans un instant."
     },
     "recentTitle": "Exports récents",
-    "recentDescription": "Les derniers fichiers .docx et PDF générés pour ce rapport.",
+    "recentDescription": "Les derniers fichiers Word, PDF et PowerPoint générés pour ce rapport.",
     "recentEmpty": "Aucun export pour le moment.",
     "formats": {
       "docx": "Word (.docx)",
-      "pdf": "PDF"
+      "pdf": "PDF",
+      "pptx": "PowerPoint (.pptx)"
     },
     "download": "<hidden>Télécharger </hidden>{fileName}",
     "by": "par {name}",

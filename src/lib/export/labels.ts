@@ -40,6 +40,12 @@ export function imageNote(caption: string, reason: keyof typeof IMAGE_NOTES): st
   return caption ? `${caption} ${IMAGE_NOTES[reason]}` : IMAGE_NOTES[reason];
 }
 
+/** The slide deck (KRB-249). */
+export const SLIDES_TEXT = {
+  contentsMore: "Sommaire (suite)",
+  notesCut: "(La suite de cette section est dans le rapport.)",
+} as const;
+
 /** The "Annexes" page and the columns of its tables (KRB-215). */
 export const ANNEX_TEXT = {
   title: "Annexes",

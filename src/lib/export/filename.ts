@@ -39,7 +39,7 @@ function slug(title: string): string {
   return words.slice(0, MAX_SLUG).replace(/-+$/, "") || "rapport";
 }
 
-/** Download name of an export: "{titre}-{YYYY-MM-DD}.docx" or ".pdf". */
+/** Download name of an export: "{titre}-{YYYY-MM-DD}.docx", ".pdf" or ".pptx". */
 export function exportFileName(title: string, date: Date, format: ExportFormat): string {
   return `${slug(title)}-${calendarDay(date)}.${format}`;
 }
