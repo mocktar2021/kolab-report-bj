@@ -1,5 +1,7 @@
-import { expect, test as setup, type Page } from "@playwright/test";
-import { SESSION_FILE, escapeRegExp, fillSecret, hasAccount, smoke } from "./support";
+import { appendFileSync } from "node:fs";
+import { errors, expect, test as setup, type Page } from "@playwright/test";
+import { CAPTCHA_FIELD } from "../../src/lib/auth/captcha";
+import { SESSION_FILE, captchaOn, escapeRegExp, fillSecret, hasAccount, smoke } from "./support";
 
 // Signs in with the smoke account through the sign-in form, makes the smoke
 // workspace the current one and saves the session for signed-in.spec.ts.
@@ -11,10 +13,57 @@ setup.skip(!hasAccount, "Set SMOKE_EMAIL and SMOKE_PASSWORD to run the signed-in
 /** Cookie the workspace switcher sets (src/lib/workspaces/server.ts). */
 const CURRENT_WORKSPACE_COOKIE = "kr-espace";
 
+/** How long the Turnstile widget gets to let the browser through. */
+const CAPTCHA_TOKEN_WAIT = 30_000;
+
+/** Why the signed-in checks are skipped when Turnstile gives no token. */
+const NO_CAPTCHA_TOKEN =
+  "Turnstile gave the headless browser no token, so the smoke account cannot sign in here. " +
+  "The signed-in checks run on staging, where the captcha is off (KRB-234)";
+
+/**
+ * With the captcha on (production), Supabase refuses a sign-in without the
+ * token the Turnstile widget puts in the form. In Managed mode the widget may
+ * let the runner through on its own, or show a challenge that no test can
+ * solve. False in that second case.
+ */
+async function captchaTokenReady(page: Page): Promise<boolean> {
+  if (!(await captchaOn(page))) return true;
+  try {
+    await page.waitForFunction(
+      (name) => Boolean(document.querySelector<HTMLInputElement>(`input[name="${name}"]`)?.value),
+      CAPTCHA_FIELD,
+      { timeout: CAPTCHA_TOKEN_WAIT, polling: 250 },
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof errors.TimeoutError) return false;
+    throw error;
+  }
+}
+
+/**
+ * A skipped test shows its reason in the HTML report only. On GitHub the
+ * reason also goes in a warning on the run and in the run summary, under the
+ * "Signed-in checks: on" line that smoke.yml writes before the tests.
+ */
+function reportSkipOnGitHub(reason: string) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  console.log(`::warning title=Smoke tests::Signed-in checks skipped. ${reason}.`);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) appendFileSync(summary, `- Signed-in checks: skipped. ${reason}.\n`);
+}
+
 async function signIn(page: Page) {
   await page.goto("/fr/connexion");
   await fillSecret(page.getByLabel("Adresse e-mail"), smoke.email ?? "");
   await fillSecret(page.getByLabel("Mot de passe", { exact: true }), smoke.password ?? "");
+  if (!(await captchaTokenReady(page))) {
+    reportSkipOnGitHub(NO_CAPTCHA_TOKEN);
+    // The projects that depend on this one still run: signed-in.spec.ts skips
+    // its tests when there is no session file.
+    setup.skip(true, NO_CAPTCHA_TOKEN);
+  }
   await page.getByRole("button", { name: "Se connecter" }).click();
 
   // Either the dashboard opens or the form says why not.
