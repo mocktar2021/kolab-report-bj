@@ -148,9 +148,9 @@ jobs:
             if changed src/lib/ai/context; then add "context builder"; fi
             if changed src/lib/ai/generate.ts; then add "repair logic"; fi
             if changed src/lib/ai/models.ts; then add "model settings"; fi
-            # The baseline aside: it comes from a full run on the same code, so a
-            # new one alone changes nothing a night would measure.
-            if changed evals ':(exclude)evals/baseline' scripts/build-evals.mjs; then add "evals"; fi
+            # The baseline and the Markdown pages aside: a new baseline comes
+            # from a full run on the same code, and a page changes no run.
+            if changed evals ':(exclude)evals/*.md' ':(exclude)evals/baseline' scripts/build-evals.mjs; then add "evals"; fi
             if git diff -U0 "$base" HEAD -- .env.example | grep -E '^[+-]AI_MODEL(_FAST)?=' > /dev/null; then
               add "model ids in .env.example"
             fi

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -122,7 +122,9 @@ describe("ReportTitle", () => {
     await screen.findByText("Titre enregistré.");
     expect(screen.getByRole("status")).toHaveTextContent("Titre enregistré.");
     expect(screen.queryByLabelText("Titre du rapport")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Renommer le rapport" })).toHaveFocus();
+    // The focus moves in an effect that can run after the message shows: wait for it.
+    const opener = screen.getByRole("button", { name: "Renommer le rapport" });
+    await waitFor(() => expect(opener).toHaveFocus());
     expect(sent()).toEqual({ reportId: REPORT_ID, title: "Bilan de mission 2026" });
 
     // Opening the form again clears the message.
