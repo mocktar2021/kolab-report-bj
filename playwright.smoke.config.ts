@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { BYPASS_FILE, SESSION_FILE, smoke } from "./tests/smoke/support";
+import { BYPASS_FILE, smoke } from "./tests/smoke/support";
 
 /**
  * Smoke tests of a deployed environment (KRB-161), run by deploy.yml after
@@ -59,10 +59,12 @@ export default defineConfig({
       use: { ...chrome, storageState: bypassState, trace: "off" },
     },
     {
+      // The session from sign-in, set in signed-in.spec.ts, which skips its
+      // tests when the sign-in was skipped (KRB-234).
       name: "signed-in",
       testMatch: /signed-in\.spec\.ts$/,
       dependencies: ["sign-in"],
-      use: { ...chrome, storageState: SESSION_FILE },
+      use: { ...chrome },
     },
     {
       // Ends the session, so the cookies a failure trace may hold stop working.

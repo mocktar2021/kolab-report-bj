@@ -19,7 +19,7 @@ Each test carries a tag, so `--grep @public` (or `@sign-up`, `@signed-in`, `@ai`
 | `@public` | always | `/api/health` answers 200 with `database: ok`, and reports the deployed commit when `deploy.yml` passes it. The landing, sign-in, sign-up and password reset pages load in French. `/` goes to `/fr`, and `/fr/tableau-de-bord` sends a visitor to sign-in. Wrong credentials get the generic French error, so Supabase Auth answers. With the captcha on (production), the headless browser may get no Turnstile token: then the captcha message counts as a pass, and the run notes that Auth was not called. The manifest, `sw.js` and icons are served. Every page sends the security headers. The four public pages log no console error, break no CSP rule, and no request to the site answers 4xx or 5xx. CSP violations are read from our own page, so the ones the Turnstile iframe logs under its own policy don't count, and console errors of the widget itself are left out |
 | `@sign-up` | always | The sign-up form shows its three French errors. The server action rejects the input before calling Supabase, so nothing is created. Skipped on production before the launch, when the page shows the reminder form instead (KRB-239); the public check then checks that form |
 | `@sign-up` | `SMOKE_SIGNUP_EMAIL` is set | Signs up a new address on that mailbox and expects "Vérifiez votre boîte mail" |
-| `@signed-in` | `SMOKE_EMAIL` and `SMOKE_PASSWORD` are set | Signs in through the form and selects the smoke workspace. The dashboard shows its figures and its report. The workspace wizard, with "Nouvelle organisation" picked on the first step, checks each of its three steps, and the check stops before "Créer l'espace de travail". Then it opens the report and its first section, uploads `smoke-<tag>.md`, waits for "Analysé", opens the preview, exports the report as .docx and checks the file. The file is deleted through the page. Then it creates a report `smoke-rapport-<tag>` with "Nouveau rapport", deletes it with "Supprimer le rapport" and checks the dashboard says so (KRB-180). The session is ended |
+| `@signed-in` | `SMOKE_EMAIL` and `SMOKE_PASSWORD` are set | Signs in through the form and selects the smoke workspace. With the captcha on, it waits for the Turnstile token first, and without one the signed-in checks are skipped ([the captcha on production](#the-captcha-on-production)). The dashboard shows its figures and its report. The workspace wizard, with "Nouvelle organisation" picked on the first step, checks each of its three steps, and the check stops before "Créer l'espace de travail". Then it opens the report and its first section, uploads `smoke-<tag>.md`, waits for "Analysé", opens the preview, exports the report as .docx and checks the file. The file is deleted through the page. Then it creates a report `smoke-rapport-<tag>` with "Nouveau rapport", deletes it with "Supprimer le rapport" and checks the dashboard says so (KRB-180). The session is ended |
 | `@ai` | also `SMOKE_AI=true` | Uploads `smoke-ia-<tag>.md`, waits for "Analysé", generates a draft, waits for "Brouillon prêt", rejects it, deletes the file. One call to the real model per run |
 
 How this covers the second criterion of KRB-26:
@@ -78,7 +78,7 @@ Their profile goes with them. Never click the confirmation links. Each sign-up a
 | `SMOKE_SIGNUP_EMAIL` | secret, optional | Mailbox with plus-addressing for the real sign-up check, for example `you+kolabreport-smoke@example.com`. Each run signs up `you+kolabreport-smoke-<tag>@example.com` |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | secret, optional | See step 4 |
 
-Suggested: on production, set all of them. Releases are rare, so one model call and one test account per release is cheap, and that is what KRB-26 asks for. On staging, which deploys on every merge, set the account and keep `SMOKE_AI` and `SMOKE_SIGNUP_EMAIL` for when you want them.
+Suggested: on production, set all of them. Releases are rare, so one model call and one test account per release is cheap, and that is what KRB-26 asks for. With the captcha on, the signed-in checks may be skipped there ([the captcha on production](#the-captcha-on-production)). On staging, which deploys on every merge, set the account and keep `SMOKE_AI` and `SMOKE_SIGNUP_EMAIL` for when you want them.
 
 ## In GitHub
 
@@ -92,6 +92,15 @@ Suggested: on production, set all of them. Releases are rare, so one model call 
 - The `smoke-report-<environment>-<attempt>` artifact holds the HTML report for 14 days, with the trace and a full-page screenshot of each failed test.
 
 The report never holds the password: the sign-in step runs without a trace and keeps the typed values out of the step titles. A failure trace does show the smoke account's e-mail, which the app's sidebar displays, and the session cookie of the run, which the sign-out step ends.
+
+## The captcha on production
+
+The production sign-in form has the Turnstile captcha (KRB-58), and Supabase refuses a password sign-in without its token. So the sign-in step fills the form, then gives the widget up to 30 s to put a token in it (KRB-234):
+
+- With a token, it signs in and the signed-in checks run as on staging.
+- Without one, Turnstile wants a challenge that a headless browser cannot pass. The sign-in step is skipped with that reason, and so are the signed-in and AI checks. The run stays green. It shows a warning, and the run summary adds "Signed-in checks: skipped" with the reason under the "on" line written before the tests.
+
+Production may then run the public checks only, and that is on purpose. The signed-in checks run on staging after every merge, with the same code and the captcha off. The captcha stays on for real users, and the smoke job has no secret beyond `SMOKE_EMAIL` and `SMOKE_PASSWORD`. Two other ways were left out: a sign-in path without the captcha would be open to bots too, and a service-role key in the smoke job is what this suite is built to avoid.
 
 ## When it fails
 

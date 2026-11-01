@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import { createSmokeReport, deleteOpenReport, deleteSmokeReports } from "./report";
 import {
@@ -9,7 +10,7 @@ import {
   uploadMarkdown,
   waitUntilParsed,
 } from "./section";
-import { FILE_PREFIX, REPORT_PREFIX, hasAccount, runTag, smoke } from "./support";
+import { FILE_PREFIX, REPORT_PREFIX, SESSION_FILE, hasAccount, runTag, smoke } from "./support";
 
 // Signed in as the smoke account (session from sign-in.setup.ts), in its
 // smoke workspace, through the pages only. What a run leaves behind: one
@@ -19,6 +20,18 @@ import { FILE_PREFIX, REPORT_PREFIX, hasAccount, runTag, smoke } from "./support
 // failed one, or else by the next run.
 
 test.skip(!hasAccount, "Set SMOKE_EMAIL and SMOKE_PASSWORD to run the signed-in checks");
+
+// sign-in.setup.ts saves the session. When Turnstile gives no token it is
+// skipped instead (KRB-234), and Playwright still runs this project, so each
+// test checks for the file. The browser opens without it in that case: a
+// storage state file that does not exist is an error, even for a skipped test
+// whose afterEach asks for a page.
+test.use({
+  storageState: async ({}, provide) => provide(existsSync(SESSION_FILE) ? SESSION_FILE : undefined),
+});
+test.beforeEach(() => {
+  test.skip(!existsSync(SESSION_FILE), "The sign-in step was skipped, see its reason (KRB-234)");
+});
 
 /** Section whose smoke files go after the current test, once the test has opened it. */
 let sectionToClean: string | undefined;
