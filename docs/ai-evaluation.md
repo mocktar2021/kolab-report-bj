@@ -192,13 +192,13 @@ How the comparison works:
 
 ## The nightly run
 
-`.github/workflows/evals.yml` runs at 03:17 UTC on the default branch, on a night after an AI change only (KRB-223): the full golden set with the judge, compared with `evals/baseline/production.json`. A full run costs about 0.55 USD through the Batch API (about 1.10 USD at standard prices). Its first job, **What to run**, finds the last scheduled run that ran the golden set, passed or failed, and compares `master` with that run's commit. The night goes on when one of these changed since then:
+`.github/workflows/evals.yml` runs at 03:17 UTC on the default branch, on a night after an AI change only (KRB-223): the full golden set with the judge, compared with `evals/baseline/production.json`. A full run costs about 0.55 USD through the Batch API (about 1.10 USD at standard prices). Its first job, **What to run**, finds the last full run of the golden set on `master`, passed or failed, and compares `master` with that run's commit. A full run is a night, or a manual run with the default inputs: whole set, judge on, template tier (KRB-269). The night goes on when one of these changed since then:
 
-- a file the PR gate watches: a migration that touches `prompt_library`, the output schemas, the context builder, the repair logic, `models.ts`, `evals/`, `scripts/build-evals.mjs`, a model id in `.env.example`. `scripts/evals-workflows.test.ts` fails when the gate watches a file the nightly run does not;
+- a file the PR gate watches: a migration that touches `prompt_library`, the output schemas, the context builder, the repair logic, `models.ts`, `evals/` (but not `evals/baseline/`: a new baseline comes from a full run on the same code), `scripts/build-evals.mjs`, a model id in `.env.example`. `scripts/evals-workflows.test.ts` fails when the gate watches a file the nightly run does not;
 - the version of `ai` or of an `@ai-sdk/` package in `package.json`;
 - one of the variables `AI_PROVIDER`, `AI_MODEL`, `AI_MODEL_FAST`, `AI_EVAL_JUDGE_MODEL`, `AI_MAX_INPUT_TOKENS`, `AI_CONTEXT_WINDOW_TOKENS` and `AI_REDACT_PII`. Their fingerprint is in the name of the golden set job, for example "Golden set (settings 1a2b3c4d)", and the next night compares it.
 
-It also goes on when no earlier night ran the golden set. Otherwise it skips the golden set with a notice and costs no API tokens. A failed night counts as a run, so it is not run again on its own: fix what failed, or rerun the failed job from the run's page. A manual run does not count as a night, so the night after an AI change still runs. The workflow is skipped with a notice while no API key secret is set. It never comments. The French summary and the run report go to the run's summary page, and the `eval-reports` artifact keeps the reports for 90 days, with `summary.md` and `baseline.json`, the run in the baseline format. The job fails on a threshold or a regression, and GitHub e-mails the failed run to the person who last changed the `schedule` line of the workflow.
+It also goes on when no earlier full run is found. Otherwise it skips the golden set with a notice and costs no API tokens. A failed night counts as a run, so it is not run again on its own: fix what failed, or rerun the failed job from the run's page. A manual run with a case list, without the judge or on another tier is named **Golden set, partial** and does not count, so the night after an AI change still runs. A full manual run counts like a night: the next night skips unless something changed since. The workflow is skipped with a notice while no API key secret is set. It never comments. The French summary and the run report go to the run's summary page, and the `eval-reports` artifact keeps the reports for 90 days, with `summary.md` and `baseline.json`, the run in the baseline format. The job fails on a threshold or a regression, and GitHub e-mails the failed run to the person who last changed the `schedule` line of the workflow.
 
 The same workflow runs by hand from the Actions tab, with the tier, the judge, a case list and the Batch API as inputs.
 
@@ -220,7 +220,7 @@ How it works (`evals/lib/batch.ts`):
 
 1. Check the run: gate passed, every case ran (no budget skip), full set, judge on, and the model in the summary is the production one.
 2. Take `baseline.json`: from its `eval-reports` artifact, or from the run log, where the **Summary** step prints it in a folded `baseline.json` group (KRB-160).
-3. Copy it to `evals/baseline/production.json` and open a PR that contains only that file, with the link to the run.
+3. Copy it to `evals/baseline/production.json` and open a PR that contains only that file, with the link to the run. The PR eval gate starts on it because it touches `evals/`: cancel that run. The file comes from a full run that already compared, and a second run costs about 0.50 USD for nothing new. The gate is not a required check, and the next night skips a baseline-only change.
 
 Refresh it after a prompt or model change has shipped to production, after adding golden cases, and after changing the judge model. Never to get a failing PR through. `evals/baseline/README.md` has the same steps.
 

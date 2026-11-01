@@ -3,9 +3,10 @@ name: Evals
 # Runs the golden set (evals/) against the real model and keeps the reports.
 # At night it runs the full set with the judge and compares it with
 # evals/baseline/production.json, but only after an AI change since the last
-# night that ran it (KRB-223): a file the PR gate watches, the AI SDK version
-# or a model setting. It is skipped while no API key secret is set. It can
-# also be started by hand from the Actions tab, and then always runs. The job
+# full run (KRB-223): a file the PR gate watches, the AI SDK version or a
+# model setting. A full run is a night, or a manual run with the default
+# inputs (KRB-269). It is skipped while no API key secret is set. It can also
+# be started by hand from the Actions tab, and then always runs. The job
 # fails when a threshold of evals/thresholds.json fails or a metric drops past
 # its regression limit. The calls go through the Batch API at half price
 # (KRB-229): nobody waits for this run. Past EVAL_BATCH_WAIT_MINUTES (20 by
@@ -56,7 +57,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      # To find the last night that ran the golden set.
+      # To find the last full run of the golden set.
       actions: read
     outputs:
       relevant: ${{ steps.changes.outputs.relevant }}
@@ -101,7 +102,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'schedule' && steps.key.outputs.ok == 'true'
         with:
-          # Full history, to diff with the commit of the last night that ran.
+          # Full history, to diff with the commit of the last full run.
           fetch-depth: 0
           persist-credentials: false
 
@@ -111,28 +112,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SETTINGS: ${{ steps.settings.outputs.settings }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          # The last scheduled run that ran the golden set, passed or failed.
-          # A night that skipped it, or failed before it, does not count.
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evals.yml/runs?event=schedule&status=completed&per_page=100" \
-            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')
+          # The last full run of the golden set on this branch, passed or
+          # failed: a night, or a manual run with the default inputs (KRB-269).
+          # A night that skipped it, a run that failed before it and a partial
+          # manual run ("Golden set, partial") do not count.
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evals.yml/runs?branch=$BRANCH&status=completed&per_page=100" \
+            --jq '.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch") | "\(.id) \(.head_sha)"')
           base=""
           name=""
           while read -r id sha; do
             [ -n "$id" ] || continue
             name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-              --jq '[.jobs[] | select((.name | startswith("Golden set")) and (.conclusion == "success" or .conclusion == "failure"))][0].name // ""')
+              --jq '[.jobs[] | select((.name | startswith("Golden set")) and (.name | startswith("Golden set, partial") | not) and (.conclusion == "success" or .conclusion == "failure"))][0].name // ""')
             if [ -n "$name" ]; then base="$sha"; break; fi
           done <<< "$runs"
 
           reasons=""
           add() { reasons="${reasons:+$reasons, }$1"; }
           if [ -z "$base" ]; then
-            add "no earlier night ran the golden set"
+            add "no earlier full run of the golden set"
           elif ! git cat-file -e "$base^{commit}" 2> /dev/null; then
             add "the commit of the last run is gone"
           else
-            echo "Last night that ran the golden set: $base, job \"$name\""
+            echo "Last full run of the golden set: $base, job \"$name\""
             changed() { ! git diff --quiet "$base" HEAD -- "$@"; }
 
             # The same files as the PR gate (evals-pr.yml, "Check what the PR
@@ -144,7 +148,9 @@ jobs:
             if changed src/lib/ai/context; then add "context builder"; fi
             if changed src/lib/ai/generate.ts; then add "repair logic"; fi
             if changed src/lib/ai/models.ts; then add "model settings"; fi
-            if changed evals scripts/build-evals.mjs; then add "evals"; fi
+            # The baseline aside: it comes from a full run on the same code, so a
+            # new one alone changes nothing a night would measure.
+            if changed evals ':(exclude)evals/baseline' scripts/build-evals.mjs; then add "evals"; fi
             if git diff -U0 "$base" HEAD -- .env.example | grep -E '^[+-]AI_MODEL(_FAST)?=' > /dev/null; then
               add "model ids in .env.example"
             fi
@@ -163,13 +169,15 @@ jobs:
             echo "Evals needed: $reasons"
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice title=Evals skipped::No AI change since the last night that ran the golden set (${base:0:7}): no prompt template, output schema, context builder, repair logic, model id, eval file, AI SDK version or AI_* variable."
+            echo "::notice title=Evals skipped::No AI change since the last full run of the golden set (${base:0:7}): no prompt template, output schema, context builder, repair logic, model id, eval file, AI SDK version or AI_* variable."
             echo "relevant=false" >> "$GITHUB_OUTPUT"
           fi
 
   evals:
-    # The fingerprint in the name is read back by the next night.
-    name: Golden set (settings ${{ needs.scope.outputs.settings }})
+    # The fingerprint in the name is read back by the next night. A manual run
+    # with a case list, without the judge or on another tier is partial: the
+    # next night does not take it as its base (KRB-269).
+    name: ${{ (inputs.cases != '' || inputs.judge == 'no' || (inputs.tier != '' && inputs.tier != 'template')) && 'Golden set, partial' || 'Golden set' }} (settings ${{ needs.scope.outputs.settings }})
     needs: scope
     # A night without a key or without an AI change is skipped. A manual run
     # always goes ahead, and fails with a clear error without a key.
