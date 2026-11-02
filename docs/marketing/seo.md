@@ -32,9 +32,9 @@ The home page and the pricing page carry a `<script type="application/ld+json">`
 
 | Node | Pages | Content |
 | --- | --- | --- |
-| `Organization` | both | Mocktar Technologies, its site, support e-mail, phone and address, and the KolabReport brand with its logo. From `src/content/legal/publisher.ts`. |
+| `Organization` | both | Mocktar Technologies, its site, support e-mail, phone and address, and the KolabReport brand with its logo. From `src/content/legal/publisher.ts`. Its `sameAs` lists the company's live profiles, and the brand's lists KolabReport's (`PROFILES` in the same file). |
 | `WebSite` | home | The site name KolabReport, which Google can show above the result. |
-| `WebApplication` | both | What KolabReport is, and every offer sold online with its price in FCFA, from `src/lib/billing/catalog.ts`. Institution has no price, since it is sold on quote. |
+| `WebApplication` | both | What KolabReport is, its live profiles as `sameAs`, and every offer sold online with its price in FCFA, from `src/lib/billing/catalog.ts`. Institution has no price, since it is sold on quote. |
 | `FAQPage` | both | The questions and answers the page shows, from `messages/fr.json`. |
 
 The code is in `src/lib/seo/structured-data.ts`. The FAQ question lists live in `src/content/site-faq.ts`, read by the pages and the structured data alike, so a question added to a page reaches search engines with no other change. A new price in the catalogue does the same.
@@ -151,7 +151,7 @@ In this order. The first two take a few minutes each.
 
 | Listing | Where | How | Status |
 | --- | --- | --- | --- |
-| LinkedIn company page | linkedin.com, **For Business > Create a Company Page**, from the owner's own profile | Page name KolabReport, address `linkedin.com/company/kolabreport` if it is free, industry Software Development, the real company size, type Privately held. Tagline: the short text. **About**: the long text. The logo. | To do |
+| LinkedIn pages | linkedin.com, from the owner's own profile | KolabReport is a venture of Mocktar Technologies, so the company has the company page ([linkedin.com/company/mocktar-technologies](https://www.linkedin.com/company/mocktar-technologies/)) and KolabReport a Showcase page under it ([linkedin.com/showcase/kolabreport](https://www.linkedin.com/showcase/kolabreport/)), made from the company page with **Admin tools > Create a Showcase page**. Each later venture gets its own Showcase page. On the KolabReport page: industry Software Development, tagline the short text, **About** the long text, the logo, a 1128 by 191 cover, a **Sign up** button to `/fr/inscription`, the phone and the Cotonou address. Both addresses are in `PROFILES` (`src/content/legal/publisher.ts`). | Live, 2026-11-02 |
 | Go Africa Online, Bénin | goafricaonline.com/bj, the free company sign-up | Company Mocktar Technologies, brand KolabReport, the closest software or IT category, then the fields and the long text above and the logo. Decline the paid packs: the free listing is enough. | To do |
 | Google Business Profile | business.google.com | Only if Mocktar Technologies meets clients in person, for example to set up or train a team at their office. Google refuses online-only businesses and can suspend a profile that breaks this rule. If it qualifies: service-area business, address hidden, service areas around Cotonou (Google wants them within about two hours' drive), category Software company, verification by video. | Owner decides |
 | Bing Places | bing.com/forbusiness | A new listing for Mocktar Technologies, software category, address hidden, the three countries as service areas. If the Google profile exists, import it instead of typing. Verify with whichever method Bing offers (phone, e-mail or post). If Benin is not in its country list, skip it. | To do |
@@ -159,4 +159,4 @@ In this order. The first two take a few minutes each.
 | Go Africa Online, Togo and Côte d'Ivoire | goafricaonline.com/tg and /ci | Skipped. Each country site lists firms at an address in that country. We have none there, and a made-up address breaks the rule above. Add them when there is an office there. | Skipped |
 | CCI Togo, CCI Côte d'Ivoire | | Skipped: the company is not registered in either country. | Skipped |
 
-When a listing goes live, set its status to **Live** with the date, and open its link once to check it lands on `/fr`. When the phone, address or texts change, update every live listing.
+When a listing goes live, set its status to **Live** with the date, and open its link once to check it lands on `/fr`. If it has a stable public address, add it to `PROFILES` in `src/content/legal/publisher.ts`: the company's listings under `publisher`, KolabReport's under `product`. When the phone, address or texts change, update every live listing.

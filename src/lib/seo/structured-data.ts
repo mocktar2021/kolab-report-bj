@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { PUBLISHER } from "@/content/legal/publisher";
+import { PROFILES, PUBLISHER } from "@/content/legal/publisher";
 import { LANDING_FAQ, PRICING_FAQ, pricingFaqValues, REFUND_LINK } from "@/content/site-faq";
 import type { Locale } from "@/i18n/routing";
 import { CURRENCY, OFFER_CODES, OFFERS, PLANS, TRIAL, type Offer } from "@/lib/billing/catalog";
@@ -37,6 +37,7 @@ function organization(base: string): Node {
     "@id": ids(base).organization,
     name: PUBLISHER.name,
     url: PUBLISHER.website,
+    sameAs: [...PROFILES.publisher],
     email: PUBLISHER.email,
     telephone: PUBLISHER.phone,
     address: PUBLISHER.address,
@@ -47,7 +48,13 @@ function organization(base: string): Node {
       telephone: PUBLISHER.phone,
       availableLanguage: "fr",
     },
-    brand: { "@type": "Brand", name: PRODUCT_NAME, url: `${base}/`, logo: `${base}${LOGO_PATH}` },
+    brand: {
+      "@type": "Brand",
+      name: PRODUCT_NAME,
+      url: `${base}/`,
+      logo: `${base}${LOGO_PATH}`,
+      sameAs: [...PROFILES.product],
+    },
   };
 }
 
@@ -117,6 +124,7 @@ function application(base: string, locale: Locale, description: string): Node {
     "@id": ids(base).app,
     name: PRODUCT_NAME,
     url: `${base}${localizedPath("/", locale)}`,
+    sameAs: [...PROFILES.product],
     description,
     applicationCategory: "BusinessApplication",
     // A web app that installs as a PWA on a computer or a phone.

@@ -2,7 +2,7 @@
 import { createTranslator } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/fr.json";
-import { PUBLISHER } from "@/content/legal/publisher";
+import { PROFILES, PUBLISHER } from "@/content/legal/publisher";
 import { LANDING_FAQ, PRICING_FAQ } from "@/content/site-faq";
 import { CURRENCY, GRACE_DAYS, OFFER_CODES, OFFERS, TRIAL } from "@/lib/billing/catalog";
 import { serializeJsonLd } from "./json-ld";
@@ -65,6 +65,22 @@ describe("landingJsonLd", () => {
       description: messages.Metadata.description,
       image: `${BASE}/og/kolabreport.png`,
     });
+  });
+
+  it("ties the company and KolabReport to their LinkedIn pages (KRB-263)", async () => {
+    for (const graph of [await landingJsonLd("fr"), await pricingJsonLd("fr")]) {
+      expect(node(graph, "Organization")).toMatchObject({
+        sameAs: ["https://www.linkedin.com/company/mocktar-technologies/"],
+        brand: { sameAs: ["https://www.linkedin.com/showcase/kolabreport/"] },
+      });
+      expect(node(graph, "WebApplication")).toMatchObject({
+        sameAs: ["https://www.linkedin.com/showcase/kolabreport/"],
+      });
+    }
+    // Only full https addresses: search engines ignore the rest.
+    for (const url of [...PROFILES.publisher, ...PROFILES.product]) {
+      expect(new URL(url).protocol).toBe("https:");
+    }
   });
 
   it("gives every price of the catalogue, in FCFA", async () => {
