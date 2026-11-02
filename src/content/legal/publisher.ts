@@ -17,6 +17,18 @@ export const PUBLISHER = {
   entitiesPage: "https://mocktar.com/fr/legal/entities",
 } as const;
 
+/**
+ * Public profiles that are live (KRB-263). Search engines read them as
+ * `sameAs` in the structured data, which ties each profile to the site. Add a
+ * listing here once its address is public and stable.
+ */
+export const PROFILES = {
+  /** Mocktar Technologies, the company. */
+  publisher: ["https://www.linkedin.com/company/mocktar-technologies/"],
+  /** KolabReport, a Showcase page of the company page. */
+  product: ["https://www.linkedin.com/showcase/kolabreport/"],
+} as const;
+
 /** Sister company in the United States. It supports engineering and is not the seller for FCFA customers. */
 export const GROUP_COMPANY = {
   name: "Mocktar Technologies LLC",
