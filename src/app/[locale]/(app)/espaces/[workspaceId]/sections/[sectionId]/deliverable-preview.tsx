@@ -106,7 +106,7 @@ export function DeliverablePreview({ id, name, isImage }: { id: string; name: st
           ) : meta?.truncated ? (
             <li>{t("previewTruncated")}</li>
           ) : null}
-          <li>{t("previewNoDraft")}</li>
+          <li>{t("previewNoDraft", { retry: t("retry") })}</li>
         </ul>
       ) : null}
     </div>

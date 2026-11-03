@@ -49,6 +49,7 @@ const ROW: DeliverableRow = {
   parseError: null,
   skipReason: null,
   keptUnread: false,
+  readInPart: false,
   notStarted: false,
   canDelete: false,
   canRetry: false,

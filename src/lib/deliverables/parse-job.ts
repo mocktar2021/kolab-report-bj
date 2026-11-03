@@ -40,21 +40,28 @@ export type ParseClaim = {
  * Marks a checked file as being read, unless a read is already running.
  * Pending and failed files can be claimed, and running ones once stale.
  * `kept` claims a skipped file too, for one the app reads now (isKeptUnread).
+ * `readInPartAt` claims a file read in part (isParsedInPart), only while its
+ * updated_at is still the one the caller checked.
  */
 export async function claimParse(
   id: string,
   workspaceId: string,
-  { kept = false }: { kept?: boolean } = {},
+  { kept = false, readInPartAt }: { kept?: boolean; readInPartAt?: string } = {},
 ): Promise<ParseClaim | null> {
   const staleBefore = new Date(Date.now() - STALE_PARSE_MS).toISOString();
   const statuses = kept ? "pending,failed,skipped" : "pending,failed";
+  const claimable = [
+    `parse_status.in.(${statuses})`,
+    `and(parse_status.eq.processing,updated_at.lt.${staleBefore})`,
+  ];
+  if (readInPartAt) claimable.push(`and(parse_status.eq.parsed,updated_at.eq.${readInPartAt})`);
   const { data, error } = await createAdminClient()
     .from("deliverables")
     .update({ parse_status: "processing", parse_error: null })
     .eq("id", id)
     .eq("workspace_id", workspaceId)
     .not("uploaded_at", "is", null)
-    .or(`parse_status.in.(${statuses}),and(parse_status.eq.processing,updated_at.lt.${staleBefore})`)
+    .or(claimable.join(","))
     .select("id, workspace_id, storage_path, file_name, updated_at")
     .maybeSingle();
   if (error) log.error("deliverables: could not claim a parse", { error: error.message });

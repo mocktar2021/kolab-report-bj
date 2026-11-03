@@ -11,7 +11,7 @@ import { getDraftPanel } from "@/lib/ai/server";
 import { getReadOnlyReason } from "@/lib/billing/banner";
 import { draftsHintText } from "@/lib/billing/hints";
 import { getWorkspaceUsage } from "@/lib/billing/state";
-import { isKeptUnread, type ParseMeta, STALE_PARSE_MS } from "@/lib/deliverables/parse/types";
+import { isKeptUnread, isParsedInPart, type ParseMeta, STALE_PARSE_MS } from "@/lib/deliverables/parse/types";
 import { getSectionDeletionPreview } from "@/lib/deletions/preview";
 import { isReportFrozen } from "@/lib/reports/status";
 import { outline } from "@/lib/section-outline";
@@ -145,6 +145,7 @@ export default async function SectionPage({ params }: { params: Params }) {
     const parseState: ParseState = file.parse_status === "processing" && old ? "stale" : file.parse_status;
     const notStarted = file.parse_status === "pending" && old;
     const keptUnread = isKeptUnread(file.file_name, file.parse_status, file.parse_meta);
+    const readInPart = isParsedInPart(file.parse_status, file.parse_meta);
     const reason =
       file.parse_status === "skipped" ? (file.parse_meta as ParseMeta | null)?.reason : undefined;
     return {
@@ -160,10 +161,13 @@ export default async function SectionPage({ params }: { params: Params }) {
       skipReason: reason === "noText" || reason === "locked" ? reason : null,
       notStarted,
       keptUnread,
+      readInPart,
       // Same rule as the delete policy: managers, or the uploader while the
       // section is theirs. A read-only workspace still deletes.
       canDelete: !frozen && editor && (manager || file.uploaded_by === access.userId),
-      canRetry: canEdit && (parseState === "failed" || parseState === "stale" || notStarted || keptUnread),
+      canRetry:
+        canEdit &&
+        (parseState === "failed" || parseState === "stale" || notStarted || keptUnread || readInPart),
     };
   });
   // With their state, so the watcher starts over when a pending file is claimed.
