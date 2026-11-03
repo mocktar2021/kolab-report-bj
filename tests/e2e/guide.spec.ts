@@ -18,6 +18,8 @@ const QUESTIONS = [
   "3.5 Où sont mes données et qui peut les voir ?",
   "3.6 Que fait l'IA, et que ne fait-elle pas ?",
   "3.7 Quelles sont les limites de chaque offre ?",
+  "3.8 Comment supprimer mon compte ?",
+  "3.9 Comment joindre le support ?",
 ];
 
 test("/fr/guide opens signed out with its parts, its questions and a table of contents", async ({ page }) => {

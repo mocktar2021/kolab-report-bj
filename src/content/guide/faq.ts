@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/content/legal/publisher";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password-policy";
 import { AI_TOKENS_PER_DRAFT, aiTokensFor, OFFERS, tokenVolumeLabel } from "@/lib/billing/catalog";
 import { planLimitsTable } from "./plan-limits";
@@ -20,12 +21,13 @@ export const faqPart: GuidePart = {
         {
           steps: [
             "Sur la page [Connexion](/connexion), cliquez sur le lien **Mot de passe oublié ?**",
-            "Saisissez votre **Adresse e-mail** et cliquez sur **Envoyer le lien**.",
+            "Saisissez votre **Adresse e-mail**, passez la vérification anti-robot, puis cliquez sur **Envoyer le lien**.",
             "Ouvrez l'e-mail reçu et cliquez sur le lien. Il reste valable une heure.",
             `Choisissez votre **Nouveau mot de passe** (${PASSWORD_MIN_LENGTH} caractères minimum, dont au moins une lettre et un chiffre), recopiez-le dans **Confirmez le mot de passe**, puis cliquez sur **Enregistrer le mot de passe**.`,
           ],
         },
         "Si la page affiche « Lien expiré », le lien a déjà servi ou a plus d'une heure : cliquez sur **Demander un nouveau lien**. Pas d'e-mail après quelques minutes ? Regardez dans les courriers indésirables.",
+        "Si « La vérification anti-robot n'a pas abouti » s'affiche, ici comme sur les pages de connexion et d'inscription, vérifiez votre connexion ou rechargez la page.",
       ],
     },
     {
@@ -115,8 +117,8 @@ export const faqPart: GuidePart = {
             "Les données de KolabReport sont hébergées dans l'Union européenne, dans la région de Paris.",
             "Chaque espace de travail est isolé : seuls ses membres voient ses rapports, ses sections et ses fichiers, selon leur rôle.",
             "Les fichiers déposés sont stockés dans un espace privé. Ils s'ouvrent par des liens valables 60 secondes, après un contrôle d'accès.",
-            "Avant tout envoi à l'IA, les adresses e-mail, les numéros de téléphone du Bénin et de France, les IBAN, les numéros de sécurité sociale français et les numéros de carte bancaire sont remplacés par un repère. Les noms de personnes ne sont pas masqués : ne déposez pas de données sensibles dont le rapport n'a pas besoin.",
-            "Dans **Mon compte**, **Télécharger mes données** vous donne un fichier avec ce que KolabReport garde sur vous.",
+            "Avant tout envoi à l'IA (livrables d'un brouillon, plan lu dans un PDF, description d'un modèle de prompt), les adresses e-mail, les numéros de téléphone du Bénin et de France, les IBAN, les numéros de sécurité sociale français et les numéros de carte bancaire sont remplacés par un repère. Les noms de personnes ne sont pas masqués : ne déposez pas de données sensibles dont le rapport n'a pas besoin.",
+            "Dans **Mon compte**, **Télécharger mes données** vous donne un fichier JSON avec ce que KolabReport garde sur vous. Le texte des rapports et les fichiers déposés appartiennent à l'organisation : ses propriétaires et administrateurs les exportent depuis chaque rapport.",
           ],
         },
         "Le détail est dans la [politique de confidentialité](/confidentialite) et, pour les organisations clientes, dans l'[accord de traitement des données](/accord-traitement-donnees).",
@@ -139,6 +141,7 @@ export const faqPart: GuidePart = {
           list: [
             "Elle ne change jamais une section toute seule. Un brouillon n'entre dans la section que si un membre l'accepte, tel quel ou corrigé.",
             "Elle ne lit pas les présentations, les images ni les schémas déposés comme livrables, ni les PDF sans texte lisible ou protégés par un mot de passe.",
+            "Elle ne coupe ni ne résume un livrable. Si un livrable n'a été lu qu'en partie, ou si les livrables d'une section sont trop volumineux, elle ne rédige pas de brouillon.",
             "Elle ne reçoit ni le nom ni l'adresse e-mail de la personne qui fait la demande.",
             "Elle ne vérifie pas les faits. Un brouillon peut contenir des erreurs, des oublis ou des chiffres mal lus : relisez-le et vérifiez les chiffres et les sources avant de l'accepter.",
             "KolabReport n'utilise pas vos contenus pour entraîner des modèles d'IA.",
@@ -163,6 +166,30 @@ export const faqPart: GuidePart = {
           ],
         },
         "Les prix et le détail des offres sont sur la page [Tarifs](/tarifs).",
+      ],
+    },
+    {
+      id: "supprimer-mon-compte",
+      title: "Comment supprimer mon compte ?",
+      body: [
+        "Pour garder une copie de vos données, cliquez d'abord sur **Télécharger mes données**, dans **Mon compte**.",
+        {
+          steps: [
+            "Ouvrez **Mon compte** depuis le menu de votre compte, en haut à droite.",
+            "Sous **Supprimer mon compte**, lisez ce qui est supprimé et ce qui reste, puis cliquez sur **Supprimer mon compte**.",
+            "Saisissez l'**Adresse e-mail du compte** et votre **Mot de passe actuel**, passez la vérification anti-robot, puis cliquez sur **Supprimer définitivement**.",
+          ],
+        },
+        "Si vous êtes propriétaire d'une organisation, ou seul propriétaire d'un espace de travail, la page liste d'abord ce qui bloque, avec un lien pour le régler : transférer l'organisation, nommer un autre propriétaire ou supprimer l'espace.",
+        "Votre compte, votre profil, vos rôles et vos notifications sont supprimés. Les rapports, les sections et les fichiers que vous avez créés restent dans leurs espaces, sans votre nom. Les paiements et les reçus restent rattachés à l'organisation. La suppression est définitive, et un nouveau compte avec la même adresse n'a pas droit à un nouvel essai gratuit.",
+      ],
+    },
+    {
+      id: "contacter-le-support",
+      title: "Comment joindre le support ?",
+      body: [
+        `Écrivez à ${SUPPORT_EMAIL} ou appelez le ${SUPPORT_PHONE}.`,
+        "Pour changer l'adresse e-mail de votre compte, écrivez au support depuis cette adresse. Écrivez-lui aussi si un paiement reste « En vérification ».",
       ],
     },
   ],

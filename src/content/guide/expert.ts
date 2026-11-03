@@ -1,3 +1,4 @@
+import { PARSE_LIMITS } from "@/lib/deliverables/parse/types";
 import { MAX_SECTION_CONTENT } from "@/lib/sections";
 import type { GuidePart } from "./types";
 
@@ -48,6 +49,7 @@ export const expertPart: GuidePart = {
           caption: "La zone de dépôt et la liste des livrables d'une section.",
         },
         "Sur un fichier analysé, **Aperçu** montre « Ce que l'IA lira ». **Télécharger** récupère le fichier. Si l'analyse échoue, cliquez sur **Relancer l'analyse**. L'icône de corbeille supprime un fichier que vous avez déposé : il ne servira plus aux brouillons.",
+        `Un fichier très long n'est lu qu'en partie : au-delà de ${NUMBER.format(PARSE_LIMITS.maxMarkdownChars)} caractères, de ${NUMBER.format(PARSE_LIMITS.maxPdfPages)} pages pour un PDF, ou de ${PARSE_LIMITS.maxSheets} feuilles, ${NUMBER.format(PARSE_LIMITS.maxRowsPerSheet)} lignes et ${PARSE_LIMITS.maxColumns} colonnes par feuille pour un tableur. Son **Aperçu** le signale. L'IA ne rédige qu'à partir de livrables lus en entier : découpez ce fichier en plusieurs fichiers, ou retirez-le de la section.`,
       ],
     },
     {
@@ -68,6 +70,8 @@ export const expertPart: GuidePart = {
           caption: "Un brouillon proposé par l'IA, en attente de votre décision.",
         },
         "Un brouillon reste une proposition tant que personne ne l'a accepté. Accepter un brouillon fait passer une section **Non commencée** à **En cours**.",
+        "Sous le brouillon, **Livrables utilisés** liste les fichiers que l'IA a lus. Quand le texte renvoie à un livrable entre parenthèses, il donne le nom du fichier, par exemple « (inventaire-ouvrages.xlsx) ».",
+        "L'IA lit chaque livrable en entier, sans le couper ni le résumer. Si un livrable n'a été lu qu'en partie, ou si les livrables de la section sont trop volumineux pour qu'elle les lise en une fois, la page refuse le brouillon et dit pourquoi. Retirez alors un livrable de la section, ou rédigez-la sans IA.",
         "Après un brouillon, dites s'il vous a été utile avec **Utile** ou **Pas utile**, et ajoutez un commentaire si vous voulez, puis cliquez sur **Envoyer mon avis**. Ces avis servent à améliorer les modèles.",
         "Chaque brouillon reçu compte dans les brouillons IA de l'offre de votre organisation. Une erreur de l'IA ne compte pas. Le nombre de brouillons par personne et par heure est aussi limité : si vous atteignez une limite, le message dit quand réessayer.",
       ],
@@ -82,7 +86,9 @@ export const expertPart: GuidePart = {
           figure: "editeurTexte",
           caption: "L'onglet Texte, avec sa barre de mise en forme.",
         },
+        "Quand le curseur est dans un tableau, la barre propose aussi **Ajouter une ligne**, **Ajouter une colonne**, **Supprimer la ligne**, **Supprimer la colonne** et **Supprimer le tableau**. Tab passe à la cellule suivante, Maj+Tab à la précédente. Dans la dernière cellule, Tab quitte le tableau sans ajouter de ligne.",
         "Un texte copié depuis Word garde ses titres, ses listes et ses tableaux. Les mises en page complexes ne sont pas reprises, ni les images : ajoutez-les comme expliqué dans la partie suivante.",
+        "Ce que l'onglet **Texte** ne sait pas mettre en forme, comme une note de bas de page, y reste écrit en Markdown : modifiez-le dans l'onglet **Markdown**. Un passage copié, coupé ou glissé dans l'éditeur se recolle tel quel, ce Markdown compris.",
         "L'onglet **Markdown** montre le même texte en Markdown : `##` devant un titre, `-` devant un élément de liste, `|` entre les colonnes d'un tableau. Le bouton **Aperçu** affiche le rendu. Cet onglet sert aux personnes qui préfèrent écrire en Markdown, ou à un texte trop long ou trop complexe pour l'onglet Texte. L'éditeur rouvre le dernier onglet utilisé sur votre appareil.",
         {
           figure: "editeurMarkdown",
