@@ -67,11 +67,11 @@ export const GUIDE_FIGURES = {
   ),
   rapportRevue: figure(
     "rapport-revue.webp",
-    "En-tête d'un rapport en brouillon : les boutons « Exporter en .docx » et « Exporter en PDF », et le cadre « Revue et finalisation » avec le bouton « Soumettre pour revue ».",
+    "En-tête d'un rapport en brouillon : les boutons « Exporter en .docx », « Exporter en PDF » et « Présentation (.pptx) », et le cadre « Revue et finalisation » avec le bouton « Soumettre pour revue ».",
   ),
   abonnement: figure(
     "abonnement.webp",
-    "Page « Abonnement » d'une organisation : l'offre en cours et son utilisation, avec les membres, les rapports actifs et les brouillons IA du mois.",
+    "Page « Abonnement » d'une organisation : l'offre en cours et son utilisation, avec les membres, les rapports actifs, les brouillons IA et le volume d'IA du mois.",
   ),
   section: figure(
     "section.webp",
