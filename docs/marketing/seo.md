@@ -7,7 +7,7 @@ How kolabreport.com shows up on Google and Bing, and what to keep up to date. Ep
 | Piece | Where | What it does |
 | --- | --- | --- |
 | `/robots.txt` | `src/app/robots.ts` | Production: crawlers may read the public pages, not the signed-in app, the account pages or `/api`. It names the sitemap. Any other build (staging, previews, local) shuts every crawler out. |
-| `/sitemap.xml` | `src/app/sitemap.ts` | The 9 public pages, with full addresses: home, tarifs, guide, inscription and the five legal pages. |
+| `/sitemap.xml` | `src/app/sitemap.ts` | The 16 public pages of `INDEXED_PATHS`, with full addresses: home, tarifs, the three use-case pages, the guides and their list, the user guide, inscription and the five legal pages. |
 | Canonical address | `publicPageMetadata` in `src/lib/seo/metadata.ts` | Each public page names its own address, so `?next=` or other query strings never make a second copy. |
 | Link previews | same helper | Title, description and image for WhatsApp, LinkedIn, Facebook and X. |
 | noindex | `src/app/[locale]/(app)/layout.tsx`, password pages, offline page | Signed-in pages and one-time pages stay out of results. |
@@ -28,14 +28,15 @@ To see what a shared link looks like, paste a page address into the LinkedIn Pos
 
 ## Structured data (KRB-259)
 
-The home page and the pricing page carry a `<script type="application/ld+json">` that tells search engines, in schema.org terms:
+The home page, the pricing page and each guide carry a `<script type="application/ld+json">` that tells search engines, in schema.org terms:
 
 | Node | Pages | Content |
 | --- | --- | --- |
-| `Organization` | both | Mocktar Technologies, its site, support e-mail, phone and address, and the KolabReport brand with its logo. From `src/content/legal/publisher.ts`. Its `sameAs` lists the company's live profiles, and the brand's lists KolabReport's (`PROFILES` in the same file). |
+| `Organization` | home, tarifs, guides | Mocktar Technologies, its site, support e-mail, phone and address, and the KolabReport brand with its logo. From `src/content/legal/publisher.ts`. Its `sameAs` lists the company's live profiles, and the brand's lists KolabReport's (`PROFILES` in the same file). |
 | `WebSite` | home | The site name KolabReport, which Google can show above the result. |
-| `WebApplication` | both | What KolabReport is, its live profiles as `sameAs`, and every offer sold online with its price in FCFA, from `src/lib/billing/catalog.ts`. Institution has no price, since it is sold on quote. |
-| `FAQPage` | both | The questions and answers the page shows, from `messages/fr.json`. |
+| `WebApplication` | home, tarifs | What KolabReport is, its live profiles as `sameAs`, and every offer sold online with its price in FCFA, from `src/lib/billing/catalog.ts`. Institution has no price, since it is sold on quote. |
+| `FAQPage` | home, tarifs | The questions and answers the page shows, from `messages/fr.json`. |
+| `Article` | guides | The H1 as headline, the meta description, the canonical address, the share image and the publication and update dates the page shows. Mocktar Technologies is the author and the publisher. From `src/content/resources/pages.ts`. |
 
 The code is in `src/lib/seo/structured-data.ts`. The FAQ question lists live in `src/content/site-faq.ts`, read by the pages and the structured data alike, so a question added to a page reaches search engines with no other change. A new price in the catalogue does the same.
 
@@ -46,7 +47,7 @@ What to expect from Google:
 - FAQ rich results: since August 2023 Google shows them only for well-known government and health sites. The FAQ still helps Bing and AI answer engines.
 - Software rich results (stars and price under the result): Google asks for a rating or reviews. We have none yet and must not invent any. When real customer reviews exist, they can be added.
 
-To check the data after a production deploy, paste `https://kolabreport.com/fr` and `https://kolabreport.com/fr/tarifs` into the Rich Results Test (search.google.com/test/rich-results) and the Schema Markup Validator (validator.schema.org). Both are free.
+To check the data after a production deploy, paste `https://kolabreport.com/fr`, `https://kolabreport.com/fr/tarifs` and one guide, such as `https://kolabreport.com/fr/ressources/plan-rapport-audit`, into the Rich Results Test (search.google.com/test/rich-results) and the Schema Markup Validator (validator.schema.org). Both are free.
 
 ## Target searches (KRB-261)
 
@@ -61,6 +62,9 @@ The searches we want the public pages to answer, in French. They are a first gue
 | logiciel bureau d'études rapport, rapport d'étude | home |
 | rédiger un rapport avec l'IA | home |
 | prix logiciel rapport FCFA, abonnement Mobile Money | tarifs |
+| plan rapport d'audit, plan type rapport d'audit, structure d'un rapport d'audit | guide `plan-rapport-audit` |
+| rédiger un rapport d'évaluation de projet, critères CAD OCDE | guide `rapport-evaluation-projet` |
+| consolider un rapport à plusieurs experts, harmoniser un rapport rédigé à plusieurs | guide `consolider-livrables-experts` |
 | any of the above with Bénin, Cotonou, Togo, Lomé, Côte d'Ivoire or Abidjan | home, tarifs |
 
 We avoid "rapport d'expertise" as a lead term: in French search it mostly means insurance, car and court experts, who are not our buyers.
@@ -91,6 +95,29 @@ Each one says who it is for, shows an example plan with who writes each section,
 
 All their text is in `src/content/use-cases/pages.ts`, so it reads as one document. Every claim there matches the guide: when a feature changes, update the guide, then these pages. `pages.test.ts` checks the title and description lengths, French spacing and that each page is in the sitemap. A new use case is one more entry in `USE_CASES`: the route, sitemap, footer and landing cards pick it up.
 
+## Guides (KRB-277)
+
+Three public articles that answer what buyers search for before they look for a tool, and a page that lists them:
+
+| Page | Path | Title tag |
+| --- | --- | --- |
+| List | `/fr/ressources` | Guides pour rédiger vos rapports · KolabReport |
+| Plan type d'un rapport d'audit | `/fr/ressources/plan-rapport-audit` | Plan type d'un rapport d'audit · KolabReport |
+| Rédiger un rapport d'évaluation de projet | `/fr/ressources/rapport-evaluation-projet` | Rédiger un rapport d'évaluation de projet · KolabReport |
+| Consolider les livrables de plusieurs experts | `/fr/ressources/consolider-livrables-experts` | Consolider les livrables de plusieurs experts · KolabReport |
+
+The user guide (`/fr/guide`) explains the app. The guides explain the job: how to plan, write and assemble a report. The two stay apart: the list sends readers who want to learn the app to the user guide, and the footer has a "Ressources" link next to "Guide d'utilisation".
+
+Each guide has an H1, 700 to 1,000 words of practical text, then a closing part, "Avec KolabReport", that says what the app does for that job and links to its use-case page and to `/fr/inscription`. The trial band of the use-case pages follows it (`TrialCta`, in `src/components/use-cases/trial-cta.tsx`).
+
+All their text is in `src/content/resources/pages.ts`, with the publication and update dates. Rules for that text:
+
+- Accuracy first. Name a framework only where it applies (the OECD DAC criteria for evaluations, the usual parts of an audit report). No invented statistics, laws, quotes or sources. A worked example says its figures are made up.
+- The closing part describes only what KolabReport does today. Check the user guide and the use-case pages before changing it.
+- When a guide changes, set its `updatedAt`. The page shows the new date and the structured data gives it as `dateModified`.
+
+`pages.test.ts` checks the title and description lengths, the word count, the closing links, that every link leads to a public page, the French spacing and the dashes. A new guide is one more entry in `RESOURCES`: the route, the list, the sitemap and the structured data pick it up. After the deploy, request indexing for its address in Search Console (see below).
+
 ## Search Console and Bing (KRB-260)
 
 Set up on 30 October 2026, with the v1.0.7 release.
@@ -106,7 +133,7 @@ To give someone else access, use **Settings > Users and permissions** in Search 
 
 What to look at, once a week the first month, then once a month:
 
-- **Pages**: how many pages are indexed and why the others are not. All 12 sitemap pages should end up indexed. A signed-in page in the list means a `noindex` or the proxy is wrong.
+- **Pages**: how many pages are indexed and why the others are not. Every sitemap page should end up indexed: 16 since KRB-277. A signed-in page in the list means a `noindex` or the proxy is wrong.
 - **Performance**: the searches that show the site and the ones that bring clicks. Compare them with the target searches above and update the table and the titles when they differ.
 - **Sitemaps**: the status stays **Success**. "Couldn't fetch" on the first day is common; a red status after that is worth a look.
 

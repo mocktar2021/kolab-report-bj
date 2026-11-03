@@ -47,6 +47,10 @@ describe("sitemap.xml", () => {
         "https://kolabreport.com/fr/solutions/rapport-d-audit",
         "https://kolabreport.com/fr/solutions/rapport-d-evaluation",
         "https://kolabreport.com/fr/solutions/rapport-d-etude",
+        "https://kolabreport.com/fr/ressources",
+        "https://kolabreport.com/fr/ressources/plan-rapport-audit",
+        "https://kolabreport.com/fr/ressources/rapport-evaluation-projet",
+        "https://kolabreport.com/fr/ressources/consolider-livrables-experts",
         "https://kolabreport.com/fr/guide",
         "https://kolabreport.com/fr/inscription",
         "https://kolabreport.com/fr/mentions-legales",
@@ -56,6 +60,6 @@ describe("sitemap.xml", () => {
         "https://kolabreport.com/fr/accord-traitement-donnees",
       ]),
     );
-    expect(urls).toHaveLength(12);
+    expect(urls).toHaveLength(16);
   });
 });

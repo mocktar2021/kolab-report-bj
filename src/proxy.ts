@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { GUIDE_PATH } from "@/content/guide/pages";
 import { USE_CASES_PATH } from "@/content/use-cases/pages";
 import { LEGAL_PAGES } from "@/content/legal/pages";
+import { RESOURCES_PATH } from "@/content/resources/pages";
 import { routing } from "@/i18n/routing";
 import { incomingRequestId, REQUEST_ID_HEADER } from "@/lib/log/request-id";
 import { updateSession } from "@/lib/supabase/middleware";
@@ -35,6 +36,8 @@ const PUBLIC_PATHS = [
   GUIDE_PATH,
   // One page per kind of report (KRB-262). Signed-in users read them too.
   USE_CASES_PATH,
+  // The guides and their list (KRB-277). Signed-in users read them too.
+  RESOURCES_PATH,
 ];
 
 const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
