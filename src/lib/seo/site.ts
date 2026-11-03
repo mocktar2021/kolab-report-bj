@@ -1,5 +1,6 @@
 import { GUIDE_PATH } from "@/content/guide/pages";
 import { LEGAL_PAGES } from "@/content/legal/pages";
+import { RESOURCES, RESOURCES_PATH, resourcePath } from "@/content/resources/pages";
 import { USE_CASES, solutionPath } from "@/content/use-cases/pages";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -35,6 +36,8 @@ export const INDEXED_PATHS = [
   "/",
   "/tarifs",
   ...USE_CASES.map(({ slug }) => solutionPath(slug)),
+  RESOURCES_PATH,
+  ...RESOURCES.map(({ slug }) => resourcePath(slug)),
   GUIDE_PATH,
   "/inscription",
   ...Object.values(LEGAL_PAGES),

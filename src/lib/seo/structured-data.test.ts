@@ -3,10 +3,17 @@ import { createTranslator } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/fr.json";
 import { PROFILES, PUBLISHER } from "@/content/legal/publisher";
+import { RESOURCES } from "@/content/resources/pages";
 import { LANDING_FAQ, PRICING_FAQ } from "@/content/site-faq";
 import { CURRENCY, GRACE_DAYS, OFFER_CODES, OFFERS, TRIAL } from "@/lib/billing/catalog";
 import { serializeJsonLd } from "./json-ld";
-import { landingJsonLd, pricingFaq, pricingJsonLd, type JsonLdGraph } from "./structured-data";
+import {
+  landingJsonLd,
+  pricingFaq,
+  pricingJsonLd,
+  resourceJsonLd,
+  type JsonLdGraph,
+} from "./structured-data";
 
 // The server translator, with the real French messages.
 vi.mock("next-intl/server", () => ({
@@ -154,6 +161,40 @@ describe("pricingJsonLd", () => {
   it("links the refund answer to the site it runs on", async () => {
     const refund = (await pricingFaq("fr", "http://localhost:3000")).at(-1);
     expect(refund?.answer).toContain('href="http://localhost:3000/fr/cgv#remboursement"');
+  });
+});
+
+describe("resourceJsonLd", () => {
+  it.each(RESOURCES)("describes $slug as an article by the seller", (resource) => {
+    const graph = resourceJsonLd(resource, "fr");
+    const url = `${BASE}/fr/ressources/${resource.slug}`;
+
+    expect(graph["@graph"].map((item) => item["@type"])).toEqual(["Organization", "Article"]);
+    expect(node(graph, "Organization")).toMatchObject({
+      "@id": `${BASE}/#organization`,
+      name: PUBLISHER.name,
+    });
+    expect(node(graph, "Article")).toEqual({
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: resource.title,
+      description: resource.metaDescription,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: "fr",
+      image: `${BASE}/og/kolabreport.png`,
+      datePublished: resource.publishedAt,
+      dateModified: resource.updatedAt,
+      author: { "@id": `${BASE}/#organization` },
+      publisher: { "@id": `${BASE}/#organization` },
+    });
+  });
+
+  it("survives the script tag unchanged", () => {
+    for (const resource of RESOURCES) {
+      const graph = resourceJsonLd(resource, "fr");
+      expect(JSON.parse(serializeJsonLd(graph))).toEqual(graph);
+    }
   });
 });
 

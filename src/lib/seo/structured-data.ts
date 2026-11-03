@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PROFILES, PUBLISHER } from "@/content/legal/publisher";
+import { resourcePath, type ResourceEntry } from "@/content/resources/pages";
 import { LANDING_FAQ, PRICING_FAQ, pricingFaqValues, REFUND_LINK } from "@/content/site-faq";
 import type { Locale } from "@/i18n/routing";
 import { CURRENCY, OFFER_CODES, OFFERS, PLANS, TRIAL, type Offer } from "@/lib/billing/catalog";
@@ -7,9 +8,10 @@ import { SHARE_IMAGE } from "./metadata";
 import { localizedPath, siteUrl } from "./site";
 
 // What search engines read about KolabReport (KRB-259), as schema.org JSON-LD:
-// who sells it, what it is, what it costs and the answers of the FAQs. Prices
-// come from the catalogue and answers from the messages, like the pages, so
-// the two never differ.
+// who sells it, what it is, what it costs, the answers of the FAQs and the
+// guides (KRB-277). Prices come from the catalogue, answers from the messages
+// and guides from their content module, like the pages, so the two never
+// differ.
 
 type Node = Record<string, unknown>;
 
@@ -201,6 +203,36 @@ export async function pricingJsonLd(locale: Locale): Promise<JsonLdGraph> {
       organization(base),
       application(base, locale, description),
       faqPage(`${base}${localizedPath("/tarifs", locale)}`, faq),
+    ],
+  };
+}
+
+/**
+ * A guide of /fr/ressources: the seller, and the article with the dates the
+ * page shows. Mocktar Technologies writes and publishes the guides.
+ */
+export function resourceJsonLd(resource: ResourceEntry, locale: Locale): JsonLdGraph {
+  const base = siteUrl();
+  const url = `${base}${localizedPath(resourcePath(resource.slug), locale)}`;
+  const seller = { "@id": ids(base).organization };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization(base),
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: resource.title,
+        description: resource.metaDescription,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: locale,
+        image: `${base}${SHARE_IMAGE.url}`,
+        datePublished: resource.publishedAt,
+        dateModified: resource.updatedAt,
+        author: seller,
+        publisher: seller,
+      },
     ],
   };
 }

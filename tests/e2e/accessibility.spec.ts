@@ -108,6 +108,8 @@ for (const theme of THEMES) {
         ["/fr/hors-ligne", "Vous êtes hors ligne"],
         ["/fr/tarifs", "Des offres claires, en FCFA"],
         ["/fr/solutions/rapport-d-audit", "Chaque auditeur rédige sa partie, dans le même rapport"],
+        ["/fr/ressources", "Guides pour rédiger vos rapports"],
+        ["/fr/ressources/plan-rapport-audit", "Plan type d'un rapport d'audit"],
       ];
       for (const [url, heading] of pages) {
         await test.step(url, async () => {
