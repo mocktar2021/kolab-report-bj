@@ -15,6 +15,7 @@ import { isKeptUnread, type ParseMeta, STALE_PARSE_MS } from "@/lib/deliverables
 import { getSectionDeletionPreview } from "@/lib/deletions/preview";
 import { isReportFrozen } from "@/lib/reports/status";
 import { outline } from "@/lib/section-outline";
+import { SECTION_HISTORY_LIMIT, sectionVersionItems } from "@/lib/section-versions";
 import { canEditSection, sectionStatusSchema } from "@/lib/sections";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceMembers } from "@/lib/workspaces/members";
@@ -30,6 +31,7 @@ import { ParseWatcher } from "./parse-watcher";
 import { SectionContent } from "./section-content";
 import { SectionDetailsForm } from "./section-details-form";
 import { SectionEditor } from "./section-editor";
+import { SectionHistory } from "./section-history";
 import { SectionStatusControl } from "./section-status";
 
 export const dynamic = "force-dynamic";
@@ -85,37 +87,55 @@ export default async function SectionPage({ params }: { params: Params }) {
   const canEdit = !frozen && !readOnly && editor;
   const manager = isManager(access.role);
   const supabase = await createClient();
-  const [{ data: files }, members, draft, usage, { data: outlineRows }, deletion] = await Promise.all([
-    supabase
-      .from("deliverables")
-      .select(
-        "id, file_name, mime_type, size_bytes, uploaded_by, uploaded_at, parse_status, parse_error, parse_meta, updated_at",
-      )
-      .eq("section_id", section.id)
-      .not("uploaded_at", "is", null)
-      .order("uploaded_at", { ascending: false }),
-    getWorkspaceMembers(workspaceId),
-    // Templates and the draft waiting for a decision, for the people who can act on them.
-    canEdit ? getDraftPanel(workspaceId, section.id, access.userId) : null,
-    // The AI drafts left, for the same people, in the same round trip.
-    canEdit ? getWorkspaceUsage(workspaceId) : null,
-    // The other sections of the report, for the number and the parent (KRB-195).
-    supabase
-      .from("report_sections")
-      .select("id, parent_id, position, created_at, title")
-      .eq("report_id", section.report.id),
-    // Owners and admins delete a section while the report is not final, read-only or not.
-    manager && !frozen ? getSectionDeletionPreview(section.id) : null,
-  ]);
+  const [{ data: files }, members, draft, usage, { data: outlineRows }, deletion, history] =
+    await Promise.all([
+      supabase
+        .from("deliverables")
+        .select(
+          "id, file_name, mime_type, size_bytes, uploaded_by, uploaded_at, parse_status, parse_error, parse_meta, updated_at",
+        )
+        .eq("section_id", section.id)
+        .not("uploaded_at", "is", null)
+        .order("uploaded_at", { ascending: false }),
+      getWorkspaceMembers(workspaceId),
+      // Templates and the draft waiting for a decision, for the people who can act on them.
+      canEdit ? getDraftPanel(workspaceId, section.id, access.userId) : null,
+      // The AI drafts left, for the same people, in the same round trip.
+      canEdit ? getWorkspaceUsage(workspaceId) : null,
+      // The other sections of the report, for the number and the parent (KRB-195).
+      supabase
+        .from("report_sections")
+        .select("id, parent_id, position, created_at, title")
+        .eq("report_id", section.report.id),
+      // Owners and admins delete a section while the report is not final, read-only or not.
+      manager && !frozen ? getSectionDeletionPreview(section.id) : null,
+      // The history of the text (KRB-247), without the texts: a version's text loads when compared.
+      supabase
+        .from("report_section_versions")
+        .select("id, saved_by, saved_at, source", { count: "exact" })
+        .eq("section_id", section.id)
+        .eq("workspace_id", workspaceId)
+        .order("saved_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(SECTION_HISTORY_LIMIT),
+    ]);
   const placed = outline(
     (outlineRows ?? []).map((row) => ({ ...row, parentId: row.parent_id, createdAt: row.created_at })),
   );
   const place = placed.find((row) => row.id === section.id);
   const parent = place?.parentId ? placed.find((row) => row.id === place.parentId) : undefined;
   const tManage = await getTranslations("SectionManage");
+  const tHistory = await getTranslations("SectionEditor.history");
   const draftsHint = draft?.availability === "enabled" ? await draftsHintText(usage) : null;
 
   const names = new Map((members ?? []).map((member) => [member.userId, member.name]));
+  // The text and its version, as the editor and the draft panel got them.
+  const currentContent = draft ? draft.content : section.content;
+  const currentVersion = draft ? draft.sectionUpdatedAt : section.content_updated_at;
+  const versions = sectionVersionItems(history.data ?? [], currentVersion, (savedBy) =>
+    // No author: a deleted account, or a text written before the history.
+    savedBy ? (names.get(savedBy) ?? tHistory("formerMember")) : tHistory("unknownAuthor"),
+  );
   const mine = section.assigned_to === access.userId;
   const status = sectionStatusSchema.catch("not_started").parse(section.status);
   const rows: DeliverableRow[] = (files ?? []).map((file) => {
@@ -220,8 +240,8 @@ export default async function SectionPage({ params }: { params: Params }) {
           key={section.id}
           sectionId={section.id}
           // The text and its version come from the same read as the draft panel's.
-          content={draft ? draft.content : section.content}
-          version={draft ? draft.sectionUpdatedAt : section.content_updated_at}
+          content={currentContent}
+          version={currentVersion}
           draftHint={draft?.availability === "enabled"}
         />
       ) : (
@@ -236,6 +256,15 @@ export default async function SectionPage({ params }: { params: Params }) {
           usageHint={draftsHint}
         />
       ) : null}
+      <SectionHistory
+        sectionId={section.id}
+        versions={versions}
+        total={history.count ?? versions.length}
+        currentContent={currentContent}
+        currentVersion={currentVersion}
+        canRestore={canEdit}
+        frozen={frozen}
+      />
 
       {canEdit ? (
         <DeliverableUploader sectionId={section.id} />

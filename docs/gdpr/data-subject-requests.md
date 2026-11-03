@@ -46,7 +46,7 @@ where m.workspace_id = '<workspace-id>' and m.role = 'owner';
 
 A person who can sign in gets this file themselves: "Télécharger mes données" on `/fr/compte` returns the same JSON, built by `src/lib/account/export.ts`. Use the query when they can't.
 
-This query returns one JSON document with the account and everything that links to the person: profile, sessions, memberships, invitations, and the records they created or that point at them. It also lists the purchases the person made, with their receipt numbers and without the FedaPay details. It leaves out the text of sections and AI drafts, which is the firm's content: add it only with the firm's agreement, or let the firm export its reports from the app.
+This query returns one JSON document with the account and everything that links to the person: profile, sessions, memberships, invitations, and the records they created or that point at them. It also lists the purchases the person made, with their receipt numbers and without the FedaPay details. It leaves out the text of sections, of their versions and of AI drafts, which is the firm's content: add it only with the firm's agreement, or let the firm export its reports from the app.
 
 ```sql
 with target as (
@@ -84,6 +84,10 @@ select jsonb_pretty(jsonb_build_object(
   'sections_assigned', (select coalesce(jsonb_agg(jsonb_build_object(
       'id', s.id, 'report_id', s.report_id, 'title', s.title, 'status', s.status)), '[]')
     from public.report_sections s join target t on t.id = s.assigned_to),
+  'section_versions_saved', (select coalesce(jsonb_agg(jsonb_build_object(
+      'id', v.id, 'workspace_id', v.workspace_id, 'report_id', v.report_id, 'section_id', v.section_id,
+      'source', v.source, 'saved_at', v.saved_at)), '[]')
+    from public.report_section_versions v join target t on t.id = v.saved_by),
   'deliverables_uploaded', (select coalesce(jsonb_agg(jsonb_build_object(
       'id', d.id, 'section_id', d.section_id, 'file_name', d.file_name, 'storage_path', d.storage_path,
       'size_bytes', d.size_bytes, 'created_at', d.created_at)), '[]')
@@ -186,6 +190,7 @@ A person deletes their own account on `/fr/compte` ([Self-service in the app](#s
 | `workspace_invitations` sent **to** their e-mail | Deleted by `prepare_account_deletion` (step 3): they are linked by e-mail, not by id |
 | `notifications` they received | Deleted |
 | `report_sections.assigned_to` | Set to null |
+| `report_section_versions.saved_by` | Set to null. The versions stay in the section's history, with no author (KRB-247). |
 | `ai_generations.requested_by` | Set to null. Drafts and ratings stay. `prepare_account_deletion` clears `feedback_comment`. |
 | `prompt_assist_calls.user_id` | Set to null. The usage and cost of the calls stay with the workspace. |
 | `workspaces.created_by`, `reports.created_by`, `deliverables.uploaded_by` | Set to null, rows kept with the workspace |

@@ -68,6 +68,7 @@ export async function loadAccountExport(user: User, exportedAt = new Date()): Pr
     invitationsSent,
     reportsCreated,
     sectionsAssigned,
+    sectionVersionsSaved,
     deliverablesUploaded,
     aiGenerations,
     templateWriterCalls,
@@ -134,6 +135,16 @@ export async function loadAccountExport(user: User, exportedAt = new Date()): Pr
         .from("report_sections")
         .select(exportSelect("sectionsAssigned"))
         .eq("assigned_to", userId)
+        .order("id")
+        .range(from, to),
+    ),
+    // Also in workspaces the person left: RLS would hide those.
+    allRows("section versions", (from, to) =>
+      admin
+        .from("report_section_versions")
+        .select(exportSelect("sectionVersionsSaved"))
+        .eq("saved_by", userId)
+        .order("saved_at")
         .order("id")
         .range(from, to),
     ),
@@ -271,6 +282,7 @@ export async function loadAccountExport(user: User, exportedAt = new Date()): Pr
     invitationsSent,
     reportsCreated,
     sectionsAssigned,
+    sectionVersionsSaved,
     deliverablesUploaded,
     aiGenerations,
     templateWriterCalls,
