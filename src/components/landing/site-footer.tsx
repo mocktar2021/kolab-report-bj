@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { GUIDE_PATH } from "@/content/guide/pages";
 import { LEGAL_PAGES, LEGAL_PAGE_KEYS } from "@/content/legal/pages";
+import { RESOURCES_PATH } from "@/content/resources/pages";
 import { USE_CASES, solutionPath } from "@/content/use-cases/pages";
 import { Link } from "@/i18n/navigation";
 
@@ -50,6 +51,11 @@ export function SiteFooter({ sectionBase = "" }: { sectionBase?: string }) {
             <li>
               <Link href={GUIDE_PATH} prefetch={false} className={footerLinkClass}>
                 {t("guide")}
+              </Link>
+            </li>
+            <li>
+              <Link href={RESOURCES_PATH} prefetch={false} className={footerLinkClass}>
+                {t("resources")}
               </Link>
             </li>
             <li>

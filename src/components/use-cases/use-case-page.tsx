@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { figureSrc, GUIDE_FIGURES } from "@/content/guide/figures";
 import { USE_CASES, solutionPath, type PlanItem, type UseCaseEntry } from "@/content/use-cases/pages";
 import { getPathname, Link } from "@/i18n/navigation";
-import { TRIAL } from "@/lib/billing/catalog";
+import { TrialCta } from "./trial-cta";
 
 // A use-case page (KRB-262): who it is for, an example plan, what the AI does
 // with the deliverables, a screenshot of the guide and the trial button. The
@@ -136,20 +136,7 @@ export function UseCasePage({ useCase }: { useCase: UseCaseEntry }) {
           </figure>
         </section>
 
-        <section
-          aria-labelledby="essai-title"
-          className="surface-feature relative mt-24 overflow-hidden rounded-[28px] border px-6 py-14 text-center sm:mt-28 sm:px-10"
-        >
-          <h2 id="essai-title" className="text-h2 text-foreground">
-            {t("cta.title")}
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            {t("cta.subtitle", { days: TRIAL.days })}
-          </p>
-          <Button asChild size="lg" shape="pill" className="mt-8 h-12 px-7">
-            <Link href="/inscription">{t("cta.trial")}</Link>
-          </Button>
-        </section>
+        <TrialCta />
 
         <nav aria-labelledby="autres-rapports" className="mt-20">
           <h2 id="autres-rapports" className="text-h3 text-foreground">

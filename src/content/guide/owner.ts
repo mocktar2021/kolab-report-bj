@@ -1,3 +1,4 @@
+import { PUBLISHER } from "@/content/legal/publisher";
 import { GRACE_DAYS, TRIAL } from "@/lib/billing/catalog";
 import type { GuidePart } from "./types";
 
@@ -20,7 +21,7 @@ export const ownerPart: GuidePart = {
         "Pour commencer :",
         {
           steps: [
-            "Créez votre compte sur la page [Créer un compte](/inscription), puis ouvrez le lien de confirmation reçu par e-mail.",
+            "Sur la page [Créer un compte](/inscription), saisissez votre **Nom complet**, votre **Adresse e-mail** et un **Mot de passe**. Passez la vérification anti-robot, puis cliquez sur **Créer mon compte**. Ouvrez ensuite le lien de confirmation reçu par e-mail.",
             "Au premier accès, le tableau de bord affiche « Créez votre premier espace de travail ». Cliquez sur **Créer un espace de travail**.",
             "L'assistant compte trois étapes : le nom de votre organisation (cabinet), le nom de l'espace de travail, puis le titre du premier rapport. Passez d'une étape à l'autre avec **Suivant**.",
             "Cliquez sur **Créer l'espace de travail**. Vous devenez propriétaire de l'organisation et de l'espace.",
@@ -32,7 +33,8 @@ export const ownerPart: GuidePart = {
           figure: "nouvelEspace",
           caption: "L'assistant de création d'un espace de travail, à l'étape de l'organisation.",
         },
-        "Le même sélecteur mène aux autres pages de l'espace. **Paramètres de l'espace** est réservé à ses propriétaires. **Gérer l'organisation** est réservé au propriétaire de l'organisation : la page liste ses espaces de travail, permet d'en ajouter et de les supprimer. Pour confier l'organisation à quelqu'un d'autre, ouvrez **Mon compte**, puis **Transférer une organisation**.",
+        "Le même sélecteur mène aux autres pages de l'espace. **Paramètres de l'espace** est réservé à ses propriétaires, qui peuvent y supprimer l'espace. **Gérer l'organisation** est réservé au propriétaire de l'organisation : la page liste ses espaces de travail, permet d'en ajouter, d'en supprimer, ou de supprimer l'organisation entière. Pour confier l'organisation à quelqu'un d'autre, ouvrez **Mon compte**, puis **Transférer une organisation**.",
+        "Avant de supprimer un espace ou une organisation, une fenêtre liste ce qui sera effacé et vous demande de saisir son nom. La suppression est définitive. Les reçus d'une organisation supprimée sont gardés pour la comptabilité, mais ne s'ouvrent plus dans l'application : téléchargez-les avant, depuis **Abonnement**.",
         "Le sélecteur range vos espaces par organisation, avec leur nombre à côté de chaque nom. Seule l'organisation de l'espace actuel est ouverte : cliquez sur le nom d'une autre organisation pour voir ses espaces, et cliquez à nouveau pour la refermer. **Tous les rapports**, en bas de chaque organisation ouverte, montre tous ses rapports, espace par espace. Quand vous avez beaucoup d'espaces, choisissez **Rechercher un espace**, tapez le nom d'un espace ou de son organisation, puis validez avec Entrée. Depuis n'importe quelle page, Ctrl+K (Cmd+K sur Mac) retrouve aussi un espace.",
       ],
     },
@@ -75,6 +77,7 @@ export const ownerPart: GuidePart = {
         },
         "Un nouveau rapport est un **Brouillon**. Il compte parmi les rapports actifs de votre offre tant qu'il est en brouillon ou en revue. Un rapport final ne compte plus.",
         "Pour changer le titre plus tard, cliquez sur **Renommer** à côté du titre, en haut de la page du rapport, puis sur **Enregistrer**. Un rapport final ne se renomme pas.",
+        "Pour effacer un rapport, un propriétaire ou un administrateur clique sur **Supprimer le rapport**, en bas de sa page. Le rapport disparaît pour tous les membres, avec ses sections, ses fichiers et ses exports. Une fenêtre liste ce qui sera supprimé avant de confirmer. Seul un propriétaire supprime un rapport final, en saisissant son titre. Cette action est définitive.",
         "Ajoutez ensuite ses sections une à une, ou importez le plan que vous avez déjà.",
       ],
     },
@@ -86,7 +89,7 @@ export const ownerPart: GuidePart = {
         {
           steps: [
             "Sur la page du rapport, sous le formulaire d'ajout de section, cliquez sur **Importer le plan**.",
-            "Sous **Depuis un fichier**, choisissez un fichier Word (.docx), texte (.txt), Markdown (.md) ou PDF de 4 Mo au plus, puis cliquez sur **Lire le fichier**. Vous pouvez aussi coller le plan sous **Ou collez le texte**, puis cliquer sur **Lire le texte**.",
+            "Sous **Depuis un fichier**, cliquez sur **Choisir un fichier** et prenez un fichier Word (.docx), texte (.txt), Markdown (.md) ou PDF de 4 Mo au plus. Son nom s'affiche à côté du bouton. Cliquez ensuite sur **Lire le fichier**. Vous pouvez aussi coller le plan sous **Ou collez le texte**, puis cliquer sur **Lire le texte**.",
             "Relisez la liste **Vérifiez le plan**. Renommez, retirez, fusionnez ou déplacez les éléments, et choisissez pour chacun **Section** ou **Sous-section**. Le texte écrit sous un titre devient ses consignes pour l'IA, que vous pouvez modifier.",
             "Cliquez sur le bouton en bas de la liste, par exemple **Créer les 12 sections**. Les sections s'ajoutent après celles que le rapport a déjà.",
           ],
@@ -102,7 +105,7 @@ export const ownerPart: GuidePart = {
             "dans un texte, numérotez les titres (1., 1.1, I., A.) ou écrivez-les en Markdown (# et ##), un titre par ligne.",
           ],
         },
-        "Un PDF est lu par l'IA, qui propose le plan : relisez chaque titre. Cette lecture compte comme un brouillon IA du mois. Un PDF scanné, sans texte, ne peut pas être lu : collez alors le texte du plan.",
+        "Un PDF est lu par l'IA, qui propose le plan : relisez chaque titre. Avant l'envoi, ses coordonnées sont masquées comme celles des livrables d'un brouillon : la liste est dans [qui peut voir vos données](#donnees-et-confidentialite). Cette lecture compte comme un brouillon IA du mois. Un PDF scanné, sans texte, ne peut pas être lu : collez alors le texte du plan.",
         "Le fichier sert seulement à lire le plan, il n'est pas conservé. Rien n'est créé avant votre clic sur le bouton de création. Un import reprend 200 titres au plus.",
       ],
     },
@@ -221,7 +224,7 @@ export const ownerPart: GuidePart = {
         {
           list: [
             "l'offre en cours et sa date de fin ;",
-            "**Utilisation** : les membres, les rapports actifs et les brouillons IA du mois, comparés aux limites de l'offre ;",
+            "**Utilisation** : les membres, les rapports actifs, les brouillons IA et le volume d'IA du mois, comparés aux limites de l'offre ;",
             "**Offres** : les abonnements Indépendant et Cabinet sur 1, 3 ou 12 mois, le Pass Mission et le Pack IA, chacun avec son bouton **Payer** ;",
             "l'**Historique des paiements** et les **Reçus**, à télécharger en PDF ;",
             "les **Coordonnées de facturation** imprimées sur les prochains reçus.",
@@ -232,7 +235,9 @@ export const ownerPart: GuidePart = {
           caption: "La page Abonnement d'une organisation.",
         },
         "Seuls le propriétaire de l'organisation et les propriétaires de ses espaces de travail peuvent payer. Le paiement se fait sur la page de FedaPay, par Mobile Money ou carte bancaire. Il n'y a aucun prélèvement automatique : chaque paiement couvre sa période, et KolabReport vous écrit avant la fin.",
-        `À la fin d'une période, vous gardez ${GRACE_DAYS} jours d'accès complet pour renouveler. Ensuite, l'espace passe en lecture seule : vous pouvez lire et exporter les rapports, mais plus les modifier. Les prix sont sur la page [Tarifs](/tarifs).`,
+        "Si vous payez pendant l'essai, les jours d'essai restants s'ajoutent à votre première période. Un renouvellement commence à la fin de la période en cours. Pour une offre supérieure, vos jours restants sont convertis en jours de la nouvelle offre. Pour une offre inférieure, la nouvelle offre commence à la fin de la période en cours.",
+        `Les prix sont nets, en FCFA, sans TVA : ${PUBLISHER.name} relève du régime de la taxe professionnelle synthétique (TPS). Chaque reçu indique le numéro de la facture normalisée (e-MECeF) dès qu'elle est émise.`,
+        `À la fin d'une période, vous gardez ${GRACE_DAYS} jours d'accès complet pour renouveler. Ensuite, l'espace passe en lecture seule : vous pouvez lire et exporter les rapports, mais plus les modifier. Rien n'est supprimé, et tout redevient modifiable dès le paiement. Les membres qui ne peuvent pas payer voient, dans le bandeau en haut de la page, à qui s'adresser pour renouveler. Les prix sont sur la page [Tarifs](/tarifs).`,
       ],
     },
   ],

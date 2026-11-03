@@ -213,6 +213,7 @@
       "faq": "Questions fréquentes",
       "pricing": "Tarifs",
       "guide": "Guide d'utilisation",
+      "resources": "Ressources",
       "signIn": "Connexion",
       "madeBy": "Conçu par <link>Mocktar Technologies</link>",
       "newTab": "(nouvel onglet)",
@@ -2518,6 +2519,23 @@
       "subtitle": "{days} jours gratuits, sans carte bancaire, avec votre équipe.",
       "trial": "Essayer gratuitement",
       "pricing": "Voir les tarifs"
+    }
+  },
+  "Resources": {
+    "metaTitle": "Guides pour rédiger vos rapports",
+    "metaDescription": "Plan type d'un rapport d'audit, rapport d'évaluation de projet, consolidation du travail de plusieurs experts : des guides pratiques, en français.",
+    "eyebrow": "Ressources",
+    "title": "Guides pour rédiger vos rapports",
+    "lead": "Des guides courts pour les cabinets d'audit et les bureaux d'études : le plan d'un rapport, la méthode d'une évaluation, l'assemblage du travail de plusieurs experts.",
+    "userGuide": "Pour apprendre à utiliser KolabReport, lisez plutôt le <link>guide d'utilisation</link>.",
+    "article": {
+      "back": "Tous les guides",
+      "eyebrow": "Guide pratique",
+      "published": "Publié le <time>{date}</time>",
+      "updated": "Mis à jour le <time>{date}</time>",
+      "toc": "Dans ce guide",
+      "closingTitle": "Avec KolabReport",
+      "othersTitle": "Les autres guides"
     }
   }
 }
