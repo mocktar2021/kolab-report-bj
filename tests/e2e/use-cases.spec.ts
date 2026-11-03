@@ -2,16 +2,32 @@ import { expect, test } from "@playwright/test";
 
 // KRB-262: one public page per kind of report, linked from the landing page
 // and the footer, each with its example plan, a guide screenshot and the trial
-// button.
+// button. KRB-281: each page links to the guide of /fr/ressources that links
+// to it.
 
 const PAGES = [
-  { url: "/fr/solutions/rapport-d-audit", link: "Rapports d'audit", section: "Systèmes d'information" },
-  { url: "/fr/solutions/rapport-d-evaluation", link: "Rapports d'évaluation", section: "Efficience" },
-  { url: "/fr/solutions/rapport-d-etude", link: "Rapports d'études", section: "Étude technique" },
+  {
+    url: "/fr/solutions/rapport-d-audit",
+    link: "Rapports d'audit",
+    section: "Systèmes d'information",
+    guide: "/fr/ressources/plan-rapport-audit",
+  },
+  {
+    url: "/fr/solutions/rapport-d-evaluation",
+    link: "Rapports d'évaluation",
+    section: "Efficience",
+    guide: "/fr/ressources/rapport-evaluation-projet",
+  },
+  {
+    url: "/fr/solutions/rapport-d-etude",
+    link: "Rapports d'études",
+    section: "Étude technique",
+    guide: "/fr/ressources/consolider-livrables-experts",
+  },
 ];
 
-for (const { url, section } of PAGES) {
-  test(`${url} opens signed out with its plan, screenshot and trial button`, async ({ page }) => {
+for (const { url, section, guide } of PAGES) {
+  test(`${url} opens signed out with its plan, screenshot, guide and trial button`, async ({ page }) => {
     await page.goto(url);
     await expect(page).toHaveURL(url);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -24,10 +40,22 @@ for (const { url, section } of PAGES) {
     expect(await screenshot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
     await expect(
+      page.getByRole("navigation", { name: "Pour aller plus loin" }).getByRole("link"),
+    ).toHaveAttribute("href", guide);
+
+    await expect(
       page.getByRole("main").getByRole("link", { name: "Essayer gratuitement" }).first(),
     ).toHaveAttribute("href", "/fr/inscription");
   });
 }
+
+test("a use-case page and its guide link to each other", async ({ page }) => {
+  await page.goto("/fr/solutions/rapport-d-audit");
+  await page.getByRole("navigation", { name: "Pour aller plus loin" }).getByRole("link").click();
+  await expect(page).toHaveURL("/fr/ressources/plan-rapport-audit");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan type d'un rapport d'audit");
+  await expect(page.getByRole("main").locator('a[href="/fr/solutions/rapport-d-audit"]')).toBeVisible();
+});
 
 test("the landing page and the footer link to the three pages", async ({ page }) => {
   await page.goto("/fr");

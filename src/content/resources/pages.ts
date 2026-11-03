@@ -1,3 +1,4 @@
+import type { UseCaseSlug } from "@/content/use-cases/pages";
 import { TRIAL } from "@/lib/billing/catalog";
 import type { Resource } from "./types";
 
@@ -352,4 +353,13 @@ export type ResourceEntry = (typeof RESOURCES)[number];
 
 export function findResource(slug: string): ResourceEntry | undefined {
   return RESOURCES.find((resource) => resource.slug === slug);
+}
+
+/**
+ * The guide that closes on a use-case page, so that page can link back to it
+ * (KRB-281). Read from the guides' `solution` field, so the two links can't
+ * point at different pages.
+ */
+export function guideForSolution(slug: UseCaseSlug): ResourceEntry | undefined {
+  return RESOURCES.find((resource) => resource.solution === slug);
 }

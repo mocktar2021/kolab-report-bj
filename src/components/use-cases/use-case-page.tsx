@@ -6,13 +6,15 @@ import { SiteHeader } from "@/components/landing/site-header";
 import { WebAnalytics } from "@/components/monitoring/web-analytics";
 import { Button } from "@/components/ui/button";
 import { figureSrc, GUIDE_FIGURES } from "@/content/guide/figures";
+import { guideForSolution, resourcePath } from "@/content/resources/pages";
 import { USE_CASES, solutionPath, type PlanItem, type UseCaseEntry } from "@/content/use-cases/pages";
 import { getPathname, Link } from "@/i18n/navigation";
 import { TrialCta } from "./trial-cta";
 
 // A use-case page (KRB-262): who it is for, an example plan, what the AI does
-// with the deliverables, a screenshot of the guide and the trial button. The
-// text is in src/content/use-cases/pages.ts. Server only, like the pricing page.
+// with the deliverables, a screenshot of the guide, the guide of /fr/ressources
+// on the same report (KRB-281) and the trial button. The text is in
+// src/content/use-cases/pages.ts. Server only, like the pricing page.
 
 function PlanRow({ item, number }: { item: PlanItem; number: string }) {
   const t = useTranslations("UseCases");
@@ -62,6 +64,7 @@ export function UseCasePage({ useCase }: { useCase: UseCaseEntry }) {
   const landing = getPathname({ href: "/", locale: useLocale() });
   const figure = GUIDE_FIGURES[useCase.figure];
   const others = USE_CASES.filter((other) => other.slug !== useCase.slug);
+  const guide = guideForSolution(useCase.slug);
 
   return (
     <div className="relative isolate">
@@ -135,6 +138,27 @@ export function UseCasePage({ useCase }: { useCase: UseCaseEntry }) {
             </figcaption>
           </figure>
         </section>
+
+        {guide ? (
+          <nav aria-labelledby="aller-plus-loin" className="mt-20 max-w-3xl sm:mt-24">
+            <h2 id="aller-plus-loin" className="text-h3 text-foreground">
+              {t("guideTitle")}
+            </h2>
+            <Link
+              href={resourcePath(guide.slug)}
+              className="surface-card group mt-4 flex items-start justify-between gap-4 rounded-2xl border p-5 transition-colors hover:border-foreground/30"
+            >
+              <span>
+                <span className="block font-medium text-foreground">{guide.title}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{guide.summary}</span>
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+          </nav>
+        ) : null}
 
         <TrialCta />
 

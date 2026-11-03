@@ -3,6 +3,7 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import messages from "../../../messages/fr.json";
 import { GUIDE_FIGURES } from "@/content/guide/figures";
+import { findResource, guideForSolution, resourcePath } from "@/content/resources/pages";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@/lib/seo/copy";
 import { INDEXED_PATHS } from "@/lib/seo/site";
 import { findUseCase, solutionPath, USE_CASES, type PlanItem } from "./pages";
@@ -51,6 +52,21 @@ describe("use-case pages", () => {
       } else {
         expect(item.who).toBeTruthy();
       }
+    }
+  });
+
+  // KRB-281: each guide closes on its use-case page, and that page links back.
+  it("link each page to the guide that links to it", () => {
+    const guides = Object.fromEntries(USE_CASES.map(({ slug }) => [slug, guideForSolution(slug)?.slug]));
+    expect(guides).toEqual({
+      "rapport-d-audit": "plan-rapport-audit",
+      "rapport-d-evaluation": "rapport-evaluation-projet",
+      "rapport-d-etude": "consolider-livrables-experts",
+    });
+    for (const { slug } of USE_CASES) {
+      const guide = guideForSolution(slug);
+      expect(guide && findResource(guide.slug)?.solution).toBe(slug);
+      if (guide) expect(INDEXED_PATHS).toContain(resourcePath(guide.slug));
     }
   });
 
