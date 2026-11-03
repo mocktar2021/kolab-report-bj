@@ -6,7 +6,8 @@ import { adminClient, createTestUser, createWorkspaceFor, type TestUser } from "
 
 // KRB-14: files are read after upload, previewed, retried, deleted, and the
 // section status changes. KRB-214: PDFs are read too, and one kept before
-// that can be read with "Analyser". Needs the storage service (CI).
+// that can be read with "Analyser". KRB-282: a file read in part is read
+// again with "Relancer l'analyse". Needs the storage service (CI).
 test.describe.configure({ mode: "serial" });
 
 const DOCX = readFileSync("tests/e2e/fixtures/rapport-etude.docx");
@@ -177,6 +178,70 @@ test("a PDF kept before PDFs were read is read with Analyser", async ({ page }) 
   // A PDF read and found without text gets no button.
   const scanned = fileItem(page, "Plan scanné.pdf");
   await expect(scanned.getByRole("button", { name: /Analyser/ })).toHaveCount(0);
+});
+
+test("a file read in part under the old limits is read whole with Relancer l'analyse", async ({ page }) => {
+  // The Word file as the 200,000 character cut before KRB-253 left a longer one.
+  const fileRow = async () => {
+    const { data } = await adminClient()
+      .from("deliverables")
+      .select("parse_status, parsed_content, parse_meta, updated_at")
+      .eq("section_id", setup.sectionId)
+      .eq("file_name", "Rapport d'étude.docx")
+      .single();
+    return data;
+  };
+  const { error } = await adminClient()
+    .from("deliverables")
+    .update({
+      parsed_content: "# Étude énergétique du siège",
+      parse_meta: {
+        version: 1,
+        kind: "document",
+        words: 40_000,
+        characters: 350_000,
+        tokenEstimate: 87_500,
+        truncated: true,
+      },
+    })
+    .eq("section_id", setup.sectionId)
+    .eq("file_name", "Rapport d'étude.docx");
+  if (error) throw error;
+  const before = await fileRow();
+
+  await signIn(page, setup.expert);
+  await page.goto(sectionUrl());
+  const word = fileItem(page, "Rapport d'étude.docx");
+  await expect(word.getByText("Analysé", { exact: true })).toBeVisible();
+  await expect(
+    word.getByText("Ce fichier n'a été lu qu'en partie : il ne sert pas au brouillon."),
+  ).toBeVisible();
+  await word.getByRole("button", { name: "Aperçu de Rapport d'étude.docx" }).click();
+  await expect(word.getByText(/Cliquez d'abord sur « Relancer l'analyse »/)).toBeVisible();
+  // An open preview keeps what it loaded: close it so the checks below see the list.
+  await word.getByRole("button", { name: "Masquer l'aperçu de Rapport d'étude.docx" }).click();
+
+  await word.getByRole("button", { name: "Relancer l'analyse de Rapport d'étude.docx" }).click();
+  await expect
+    .poll(
+      async () => {
+        const row = await fileRow();
+        return row?.updated_at !== before?.updated_at && row?.parse_status === "parsed";
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  const after = await fileRow();
+  expect(after?.parse_meta).toMatchObject({ truncated: false });
+  expect(after?.parsed_content).toContain("consomme 182 kWh/m² par an");
+
+  // The page refreshes itself once the read ends: the hint and the button go.
+  await expect(word.getByRole("button", { name: "Relancer l'analyse de Rapport d'étude.docx" })).toHaveCount(
+    0,
+    { timeout: 30_000 },
+  );
+  await expect(word.getByText(/n'a été lu qu'en partie/)).toHaveCount(0);
+  await expect(word.getByText("Analysé", { exact: true })).toBeVisible();
 });
 
 test("a file that cannot be read shows an error and can be retried", async ({ page }) => {

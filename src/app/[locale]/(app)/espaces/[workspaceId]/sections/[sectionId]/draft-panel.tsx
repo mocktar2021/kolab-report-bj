@@ -416,7 +416,12 @@ function TemplateGroup({ label, templates }: { label: string; templates: DraftTe
 /** Why no draft came, when to try again, and that the section kept its content. */
 function FailureMessage({ failure }: { failure: Failure }) {
   const t = useTranslations("AiDraft");
-  const message = failure.error === "network" ? t("network") : t(`errors.${failure.error}`, failure.values);
+  const tDeliverables = useTranslations("Deliverables");
+  // A file read in part points to the button that reads it again (KRB-282).
+  const message =
+    failure.error === "network"
+      ? t("network")
+      : t(`errors.${failure.error}`, { ...failure.values, retry: tDeliverables("retry") });
 
   let retry: string | null = null;
   if (failure.error === "rateLimited" || failure.error === "budgetExceeded") {

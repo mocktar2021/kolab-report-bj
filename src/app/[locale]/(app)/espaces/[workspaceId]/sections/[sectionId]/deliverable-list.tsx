@@ -53,6 +53,8 @@ export type DeliverableRow = {
   notStarted: boolean;
   /** Kept as is before the app read files of its type, such as a PDF before KRB-214: "Analyser" reads it. */
   keptUnread: boolean;
+  /** Read in part, as under the limits before KRB-253: "Relancer l'analyse" reads it again (KRB-282). */
+  readInPart: boolean;
   canDelete: boolean;
   canRetry: boolean;
 };
@@ -202,9 +204,11 @@ function DeliverableItem({
               ? t("skippedHint")
               : file.notStarted
                 ? t("pendingHint")
-                : null;
-  // Red when a read went wrong, muted when the file was not read.
-  const parseMessageMuted = file.parseState === "skipped" || file.notStarted;
+                : file.readInPart
+                  ? t("readInPartHint")
+                  : null;
+  // Red when a read went wrong, muted when the file was not read, or not all of it.
+  const parseMessageMuted = file.parseState === "skipped" || file.notStarted || file.readInPart;
 
   return (
     <li className="px-5 py-3.5">

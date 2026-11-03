@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { workspaceIsWritable } from "@/lib/billing/state";
 import { claimParse, runParse } from "@/lib/deliverables/parse-job";
-import { isKeptUnread, type ParseMeta } from "@/lib/deliverables/parse/types";
+import { isKeptUnread, isParsedInPart, type ParseMeta } from "@/lib/deliverables/parse/types";
 import { removeObjects } from "@/lib/deliverables/server";
 import { log } from "@/lib/log";
 import { canEditSection, sectionStatusSchema, type SectionStatus } from "@/lib/sections";
@@ -26,7 +26,7 @@ async function editableDeliverable(id: string) {
   const { data } = await supabase
     .from("deliverables")
     .select(
-      "id, workspace_id, storage_path, file_name, parse_status, parse_meta, section:report_sections(assigned_to, report:reports(status))",
+      "id, workspace_id, storage_path, file_name, parse_status, parse_meta, updated_at, section:report_sections(assigned_to, report:reports(status))",
     )
     .eq("id", id)
     .not("uploaded_at", "is", null)
@@ -40,8 +40,9 @@ async function editableDeliverable(id: string) {
 
 /**
  * "Relancer l'analyse": reads the file again, unless a read is already
- * running. "Analyser": reads a file kept before the app read its type, such
- * as a PDF uploaded before KRB-214.
+ * running. That covers a file read in part (KRB-282), which today's limits
+ * may read whole. "Analyser": reads a file kept before the app read its
+ * type, such as a PDF uploaded before KRB-214.
  */
 export async function retryParse(id: string): Promise<DeliverableActionResult> {
   const found = await editableDeliverable(id);
@@ -54,7 +55,13 @@ export async function retryParse(id: string): Promise<DeliverableActionResult> {
   // The parse writes with the service role, which the read-only guards do
   // not check (KRB-178): check here.
   if (!(await workspaceIsWritable(deliverable.workspace_id))) return { ok: false, error: "readOnly" };
-  const claim = await claimParse(deliverable.id, deliverable.workspace_id, { kept });
+  // A file read whole is not read again: the claim leaves parsed files alone
+  // unless they were read in part, and still are.
+  const inPart = isParsedInPart(deliverable.parse_status, deliverable.parse_meta);
+  const claim = await claimParse(deliverable.id, deliverable.workspace_id, {
+    kept,
+    ...(inPart ? { readInPartAt: deliverable.updated_at } : {}),
+  });
   if (!claim) return { ok: false, error: "busy" };
   after(() => runParse(claim));
   return { ok: true };

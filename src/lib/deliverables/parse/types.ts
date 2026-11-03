@@ -86,6 +86,15 @@ export function readInPart(meta: ParseMeta | null | undefined): boolean {
   );
 }
 
+/**
+ * A file the app read, but only in part. "Relancer l'analyse" reads it again
+ * (KRB-282): a file cut under older limits, such as the 200,000 characters
+ * before KRB-253, may be read whole today.
+ */
+export function isParsedInPart(status: string, meta: unknown): boolean {
+  return status === "parsed" && typeof meta === "object" && readInPart(meta as ParseMeta | null);
+}
+
 export type ParseResult =
   { status: "parsed"; markdown: string; meta: ParseMeta } | { status: "skipped"; meta: ParseMeta };
 

@@ -384,6 +384,28 @@ describe("DraftPanel generation", () => {
     );
   });
 
+  // KRB-282: a file read in part may be read whole by a new analysis.
+  it.each([
+    [
+      { error: "deliverableReadInPart", values: { name: "Rapport 2025.docx" } },
+      "Le livrable « Rapport 2025.docx »",
+    ],
+    [{ error: "deliverableReadInPart" }, "Un livrable de cette section"],
+  ])("points a file read in part to Relancer l'analyse (%j)", async (body, start) => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(body, { status: 422 })),
+    );
+    renderPanel();
+    await user.click(screen.getByRole("button", { name: "Générer un brouillon" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(`${start} n'a été lu qu'en partie.`);
+    expect(alert).toHaveTextContent(
+      "Cliquez d'abord sur « Relancer l'analyse » dans la liste des livrables : une nouvelle analyse peut le lire en entier.",
+    );
+  });
+
   it("says when the request never reached the server", async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
