@@ -1320,6 +1320,69 @@ export type Database = {
           },
         ];
       };
+      report_section_versions: {
+        Row: {
+          content: string | null;
+          id: string;
+          report_id: string;
+          saved_at: string;
+          saved_by: string | null;
+          section_id: string;
+          source: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content?: string | null;
+          id?: string;
+          report_id: string;
+          saved_at?: string;
+          saved_by?: string | null;
+          section_id: string;
+          source: string;
+          workspace_id: string;
+        };
+        Update: {
+          content?: string | null;
+          id?: string;
+          report_id?: string;
+          saved_at?: string;
+          saved_by?: string | null;
+          section_id?: string;
+          source?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_section_versions_report_id_workspace_id_fkey";
+            columns: ["report_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "report_progress";
+            referencedColumns: ["report_id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "report_section_versions_report_id_workspace_id_fkey";
+            columns: ["report_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "report_section_versions_saved_by_fkey";
+            columns: ["saved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "report_section_versions_section_id_workspace_id_fkey";
+            columns: ["section_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "report_sections";
+            referencedColumns: ["id", "workspace_id"];
+          },
+        ];
+      };
       report_sections: {
         Row: {
           ai_draft: Json | null;
@@ -2150,6 +2213,10 @@ export type Database = {
       release_ai_cost_alert: { Args: Record<PropertyKey, never>; Returns: undefined };
       reorder_report_sections: { Args: { p_report_id: string; p_section_ids: string[] }; Returns: undefined };
       report_deletion_preview: { Args: { p_report_id: string }; Returns: Json };
+      restore_section_version: {
+        Args: { p_expected_version: string; p_version_id: string };
+        Returns: string;
+      };
       rollback_prompt_publish: { Args: { p_version_id: string }; Returns: string };
       save_section_content: {
         Args: { p_content: string; p_expected_version: string; p_section_id: string };

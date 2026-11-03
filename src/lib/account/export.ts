@@ -25,6 +25,8 @@ export type AccountExportSources = {
   invitationsSent: Row[];
   reportsCreated: Row[];
   sectionsAssigned: Row[];
+  /** Versions of a section's text they saved, accepted or restored (KRB-247): when and how, never the text. */
+  sectionVersionsSaved: Row[];
   deliverablesUploaded: Row[];
   aiGenerations: Row[];
   /** "Rédiger avec l'IA" calls (KRB-198): usage only, the text is never kept. */
@@ -51,6 +53,7 @@ export type AccountExport = {
   invitations_sent: Row[];
   reports_created: Row[];
   sections_assigned: Row[];
+  section_versions_saved: Row[];
   deliverables_uploaded: Row[];
   ai_generations: Row[];
   template_writer_calls: Row[];
@@ -106,6 +109,14 @@ export const EXPORT_COLUMNS = {
   invitationsSent: { workspace_id: "workspace_id", email: "email", role: "role", created_at: "created_at" },
   reportsCreated: { id: "id", workspace_id: "workspace_id", title: "title", created_at: "created_at" },
   sectionsAssigned: { id: "id", report_id: "report_id", title: "title", status: "status" },
+  sectionVersionsSaved: {
+    id: "id",
+    workspace_id: "workspace_id",
+    report_id: "report_id",
+    section_id: "section_id",
+    source: "source",
+    saved_at: "saved_at",
+  },
   deliverablesUploaded: {
     id: "id",
     section_id: "section_id",
@@ -233,6 +244,7 @@ export function buildAccountExport(sources: AccountExportSources, exportedAt: Da
     invitations_sent: pickAll(sources.invitationsSent, c.invitationsSent),
     reports_created: pickAll(sources.reportsCreated, c.reportsCreated),
     sections_assigned: pickAll(sources.sectionsAssigned, c.sectionsAssigned),
+    section_versions_saved: pickAll(sources.sectionVersionsSaved, c.sectionVersionsSaved),
     deliverables_uploaded: pickAll(sources.deliverablesUploaded, c.deliverablesUploaded),
     ai_generations: pickAll(sources.aiGenerations, c.aiGenerations),
     template_writer_calls: pickAll(sources.templateWriterCalls, c.templateWriterCalls),

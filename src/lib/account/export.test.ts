@@ -23,6 +23,7 @@ function emptySources(): AccountExportSources {
     invitationsSent: [],
     reportsCreated: [],
     sectionsAssigned: [],
+    sectionVersionsSaved: [],
     deliverablesUploaded: [],
     aiGenerations: [],
     templateWriterCalls: [],
@@ -50,6 +51,7 @@ describe("buildAccountExport", () => {
       "invitations_sent",
       "reports_created",
       "sections_assigned",
+      "section_versions_saved",
       "deliverables_uploaded",
       "ai_generations",
       "template_writer_calls",
@@ -136,6 +138,37 @@ describe("buildAccountExport", () => {
       user_rating: 1,
       feedback_comment: "Bon point de départ.",
     });
+  });
+
+  it("lists the versions the person saved, with when and how, never their text", () => {
+    const sources = emptySources();
+    sources.sectionVersionsSaved = [
+      {
+        id: "v1",
+        workspace_id: WORKSPACE_ID,
+        report_id: "r1",
+        section_id: "s1",
+        source: "restore",
+        saved_at: "2026-11-03T10:00:00.123456+00:00",
+        saved_by: USER_ID,
+        content: "Texte de la version",
+      },
+    ];
+    const file = buildAccountExport(sources, EXPORTED_AT);
+    expect(file.section_versions_saved).toEqual([
+      {
+        id: "v1",
+        workspace_id: WORKSPACE_ID,
+        report_id: "r1",
+        section_id: "s1",
+        source: "restore",
+        saved_at: "2026-11-03T10:00:00.123456+00:00",
+      },
+    ]);
+    expect(JSON.stringify(file)).not.toContain("Texte de la version");
+    expect(exportSelect("sectionVersionsSaved")).toBe(
+      "id, workspace_id, report_id, section_id, source, saved_at",
+    );
   });
 
   it("lists the person's \"Rédiger avec l'IA\" calls with their model and status only", () => {
