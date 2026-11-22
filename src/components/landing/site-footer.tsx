@@ -63,6 +63,17 @@ export function SiteFooter({ sectionBase = "" }: { sectionBase?: string }) {
                 {t("signIn")}
               </Link>
             </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/showcase/kolabreport/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkClass}
+              >
+                {t("linkedin")}
+                <span className="sr-only">{t("newTab")}</span>
+              </a>
+            </li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-use-cases">
