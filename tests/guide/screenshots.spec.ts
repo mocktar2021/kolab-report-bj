@@ -82,6 +82,10 @@ Présenter les arrondissements couverts et leur population.
 5. Recommandations
 6. Annexes`;
 
+/** The expert's correction after the accepted draft, so the history holds two versions. */
+const CORRECTION =
+  "Relevé complémentaire du 12 novembre : deux latrines publiques sur cinq restent fermées faute d'entretien.";
+
 const TEMPLATE_DESCRIPTION =
   "Une section qui présente l'état des ouvrages d'assainissement quartier par quartier, sur un ton factuel, avec des intertitres et la liste des réparations à prévoir.";
 
@@ -129,6 +133,26 @@ test("the expert's screens: section, deliverables, AI draft and editor", async (
   await scrollTo(main.getByRole("heading", { name: "Contenu de la section" }));
   await capture(page, "editeurMarkdown");
   await main.getByRole("button", { name: "Annuler" }).click();
+
+  // KRB-283: the history of the diagnosis section, with the accepted draft
+  // and one saved correction, the draft compared with the current text.
+  await page.goto(`/fr/espaces/${workspaceId}/sections/${sections.diagnosis}`);
+  await heading(page, /Diagnostic des ouvrages/);
+  await main.getByRole("button", { name: "Modifier le texte" }).click();
+  await main.getByRole("tab", { name: "Markdown" }).click();
+  const markdown = main.getByLabel("Texte de la section (Markdown)");
+  await markdown.fill(`${await markdown.inputValue()}\n\n${CORRECTION}`);
+  await main.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(main.getByText("Texte enregistré.")).toBeVisible();
+  const history = main.getByRole("region", { name: "Historique" });
+  await expect(history.getByText("2 versions", { exact: true })).toBeVisible();
+  await history.getByRole("button", { name: "Afficher l'historique du texte" }).click();
+  await history.getByRole("button", { name: /^Comparer la version du/ }).click();
+  await expect(history.getByRole("group", { name: /^Différences entre la version du/ })).toBeVisible();
+  await expect(history.getByRole("button", { name: "Restaurer cette version" })).toBeVisible();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await scrollTo(history.getByRole("heading", { name: "Historique" }));
+  await capture(page, "historique");
 });
 
 test("the owner's screens: workspace, members, report, plan, templates and billing", async ({ page }) => {
