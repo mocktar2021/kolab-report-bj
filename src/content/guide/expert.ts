@@ -99,6 +99,25 @@ export const expertPart: GuidePart = {
       ],
     },
     {
+      id: "historique",
+      title: "Retrouver une version précédente",
+      body: [
+        "Plus bas sur la page de la section, le cadre **Historique** garde les versions successives du texte. Chaque enregistrement, chaque brouillon de l'IA accepté et chaque restauration ajoute une version. La section garde ses 50 dernières versions, et toutes celles des 90 derniers jours.",
+        {
+          steps: [
+            "Cliquez sur **Afficher**, à côté d'**Historique**. Les versions vont de la plus récente à la plus ancienne, avec leur origine (**Enregistrement**, **Brouillon IA accepté** ou **Restauration**), leur auteur et leur date. La plus récente porte la mention **Texte actuel**.",
+            "Cliquez sur **Comparer** à côté d'une version. Les lignes marquées (+) sont dans cette version seulement, les lignes marquées (-) dans le texte actuel seulement.",
+            "Pour revenir à cette version, cliquez sur **Restaurer cette version**, puis sur **Restaurer**. Le texte de la section devient celui de cette version.",
+          ],
+        },
+        {
+          figure: "historique",
+          caption: "L'historique d'une section, avec une version comparée au texte actuel.",
+        },
+        "Restaurer ne supprime rien : l'historique ajoute une version, et le texte remplacé reste dans la liste. Tous les membres qui lisent la section voient son historique, mais seuls ceux qui peuvent la modifier restaurent une version. Quand le rapport est final, l'historique reste consultable, sans restauration, tant qu'un propriétaire ne l'a pas rouvert.",
+      ],
+    },
+    {
       id: "images-dans-le-texte",
       title: "Mettre des images dans le texte",
       body: [

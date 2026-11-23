@@ -93,6 +93,10 @@ export const GUIDE_FIGURES = {
     "editeur-markdown.webp",
     "Le même texte dans l'onglet Markdown : les titres commencent par ##, la liste par des tirets et le tableau s'écrit avec des barres verticales. Le bouton Aperçu est en haut à droite.",
   ),
+  historique: figure(
+    "historique.webp",
+    "Cadre « Historique » d'une section, ouvert sur deux versions : « Enregistrement », marquée « Texte actuel », puis « Brouillon IA accepté », comparée au texte actuel. La correction ajoutée depuis apparaît en lignes (-), au-dessus du bouton « Restaurer cette version ».",
+  ),
 } as const satisfies Record<string, GuideFigure>;
 
 export type GuideFigureKey = keyof typeof GUIDE_FIGURES;
