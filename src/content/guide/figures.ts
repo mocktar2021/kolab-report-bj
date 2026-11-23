@@ -95,7 +95,7 @@ export const GUIDE_FIGURES = {
   ),
   historique: figure(
     "historique.webp",
-    "Cadre « Historique » d'une section, ouvert sur deux versions : « Enregistrement », marquée « Texte actuel », puis « Brouillon IA accepté », comparée au texte actuel avec ses lignes (+) et (-) et le bouton « Restaurer cette version ».",
+    "Cadre « Historique » d'une section, ouvert sur deux versions : « Enregistrement », marquée « Texte actuel », puis « Brouillon IA accepté », comparée au texte actuel. La correction ajoutée depuis apparaît en lignes (-), au-dessus du bouton « Restaurer cette version ».",
   ),
 } as const satisfies Record<string, GuideFigure>;
 
