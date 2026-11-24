@@ -93,6 +93,10 @@ jobs:
 
       - name: Build with the Preview settings (staging Supabase)
         env:
+          # This build, which also makes the Sentry source maps, ran out of
+          # Node's default 2 GB heap from 22 November (a90dedb, d940b45). The
+          # CI build of the same commits passes. The runner has 16 GB.
+          NODE_OPTIONS: --max-old-space-size=6144
           # Fixed per environment, so server action ids survive a deploy (KRB-169).
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
           # Sentry (docs/operations/monitoring.md). Without the token, org and
@@ -221,6 +225,8 @@ jobs:
 
       - name: Build with the Production settings
         env:
+          # Same heap as the staging build above.
+          NODE_OPTIONS: --max-old-space-size=6144
           # Fixed per environment, so server action ids survive a deploy (KRB-169).
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
           # Sentry, as on staging. Here GITHUB_SHA is the deployed commit, so
