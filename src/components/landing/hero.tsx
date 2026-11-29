@@ -29,7 +29,7 @@ export function Hero({ launchAt }: { launchAt?: string }) {
       )}
     >
       <Button asChild size="lg" shape="pill" className="h-12 px-7">
-        <Link href="/connexion">{t("primaryCta")}</Link>
+        <Link href="/inscription">{t("primaryCta")}</Link>
       </Button>
       <Button asChild variant="soft" size="lg" shape="pill" className="h-12 px-7">
         <a href="#fonctionnalites">{t("secondaryCta")}</a>

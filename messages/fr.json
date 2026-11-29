@@ -36,7 +36,7 @@
       "kicker": "Rapports d'audit, d'évaluation et d'étude",
       "title": "<line>Une section par expert.</line> <line>Un seul rapport à livrer.</line>",
       "subtitle": "Attribuez chaque section à un expert, recueillez ses livrables et partez d'un brouillon préparé par l'IA. Vous suivez l'avancement jusqu'au rapport final.",
-      "primaryCta": "Se connecter",
+      "primaryCta": "Commencer l'essai gratuit",
       "secondaryCta": "Voir les fonctionnalités"
     },
     "sample": {
@@ -118,7 +118,7 @@
       "ai": {
         "title": "Brouillons IA depuis la bibliothèque de prompts",
         "description": "Choisissez un modèle de prompt et l'IA rédige un premier jet à partir des livrables de la section. L'expert le relit avant de l'accepter.",
-        "cta": "Se connecter",
+        "cta": "Essayer gratuitement",
         "libraryTitle": "Bibliothèque de prompts",
         "prompts": {
           "summary": {
@@ -143,7 +143,7 @@
     "progress": {
       "title": "Le rapport maître se construit section par section",
       "subtitle": "Les sections s'assemblent dans l'ordre du plan. L'avancement du rapport suit le statut et le poids de chaque section.",
-      "cta": "Se connecter",
+      "cta": "Essayer gratuitement",
       "outlineTitle": "Rapport maître",
       "barsTitle": "Avancement par section",
       "ringTitle": "Avancement du rapport",
@@ -203,8 +203,8 @@
     },
     "cta": {
       "title": "Votre prochain rapport commence par un plan de sections.",
-      "subtitle": "Connectez-vous pour retrouver vos rapports et l'avancement de chaque section.",
-      "button": "Se connecter"
+      "subtitle": "{days} jours gratuits, sans carte bancaire, avec votre équipe.",
+      "button": "Commencer l'essai gratuit"
     },
     "footer": {
       "tagline": "Rapports d'expertise rédigés en équipe, en français.",

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { TRIAL } from "@/lib/billing/catalog";
 
 /** Closing band: ember light and a grid floor in perspective under the text. */
 export function CallToAction() {
@@ -18,9 +19,11 @@ export function CallToAction() {
         <h2 id="cta-title" className="text-h1 text-foreground">
           {t("title")}
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lead text-muted-foreground">{t("subtitle")}</p>
+        <p className="mx-auto mt-4 max-w-xl text-lead text-muted-foreground">
+          {t("subtitle", { days: TRIAL.days })}
+        </p>
         <Button asChild size="lg" shape="pill" className="mt-9 h-12 px-7">
-          <Link href="/connexion">{t("button")}</Link>
+          <Link href="/inscription">{t("button")}</Link>
         </Button>
       </FadeIn>
     </section>
