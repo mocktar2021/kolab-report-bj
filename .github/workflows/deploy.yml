@@ -150,9 +150,14 @@ jobs:
             echo "::error::$GITHUB_SHA is not on master. Only commits merged to master can go to production."
             exit 1
           fi
+          # The nightly CI run on master skips these jobs when master did not
+          # change that day, and each skip adds a check run on this commit
+          # (KRB-285). So read the latest finished run that was not skipped.
+          # A failure after a pass still blocks the release.
           for check in "Lint, typecheck, unit tests, build" "Database and end-to-end tests"; do
-            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-              --jq ".check_runs | map(select(.name == \"$check\")) | sort_by(.completed_at) | last | .conclusion")
+            conclusion=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              -f check_name="$check" -f per_page=100 \
+              --jq '[.check_runs[] | select(.status == "completed" and .conclusion != "skipped")] | sort_by(.completed_at) | last | .conclusion // empty')
             if [ "$conclusion" != "success" ]; then
               echo "::error::CI check \"$check\" is \"${conclusion:-missing}\" on $GITHUB_SHA."
               exit 1
