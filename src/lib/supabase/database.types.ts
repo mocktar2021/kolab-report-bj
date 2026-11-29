@@ -2139,6 +2139,7 @@ export type Database = {
           workspace_name: string;
         }[];
       };
+      is_operator: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_account_deletion_blockers: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2171,6 +2172,71 @@ export type Database = {
         Returns: {
           id: string;
           name: string;
+        }[];
+      };
+      operator_ai_by_day: {
+        Args: { p_days: number };
+        Returns: {
+          cost_usd: number;
+          day: string;
+          drafts: number;
+        }[];
+      };
+      operator_ai_top_organizations: {
+        Args: { p_limit: number };
+        Returns: {
+          cost_usd: number;
+          drafts: number;
+          name: string;
+          organization_id: string;
+        }[];
+      };
+      operator_organizations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          ends_at: string;
+          last_activity: string;
+          members: number;
+          name: string;
+          organization_id: string;
+          owner_email: string;
+          owner_name: string;
+          plan: string;
+          reports: number;
+          source: string;
+          state: string;
+        }[];
+      };
+      operator_payments: {
+        Args: { p_days: number };
+        Returns: {
+          amount_xof: number;
+          created_at: string;
+          method: string;
+          offer_label: string;
+          organization_name: string;
+          paid_at: string;
+          purchase_id: string;
+          status: string;
+        }[];
+      };
+      operator_signups: {
+        Args: { p_days: number };
+        Returns: {
+          accounts: number;
+          day: string;
+        }[];
+      };
+      operator_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          organizations: number;
+          paid_this_month_xof: number;
+          review_purchases: number;
+          stuck_purchases: number;
+          total_accounts: number;
+          unconfirmed_accounts: number;
         }[];
       };
       organization_deletion_preview: { Args: { p_organization_id: string }; Returns: Json };

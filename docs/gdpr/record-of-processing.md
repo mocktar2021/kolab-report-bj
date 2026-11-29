@@ -7,7 +7,7 @@ This is the Article 30 record for KolabReport. It lists each processing activity
 | Organization keeping the record | Mocktar Technologies, établissement, C 1357 Houeyiho, 07BP91 Cotonou, République du Bénin. RCCM COTONOU N° RB/COT/26 A 119654, IFU 1200900488800. Same details as `src/content/legal/publisher.ts`. |
 | Contact for data protection | support@mocktar.com |
 | EU representative, DPO | **To confirm** whether either is needed |
-| Last updated | 2026-10-27 |
+| Last updated | 2026-11-29 |
 | Database, Auth and Storage | Supabase, region EU West Paris (`eu-west-3`), per `docs/deployment.md` |
 | App server | Vercel, functions in `cdg1` (Paris), per `vercel.json` |
 
@@ -186,6 +186,7 @@ Not masked: names of people, postal addresses, other identity or tax numbers, da
 
 - Row-level security on every table in `public`. Policies call `SECURITY DEFINER` helpers in the `private` schema with a fixed `search_path`. Signed-out visitors have no table access, signed-in users have only the privileges the app needs, often column by column (migrations `20261013130000_tighten_table_privileges.sql` and later).
 - The service-role client (`src/lib/supabase/admin.ts`) is server-only and every query made with it is scoped by `workspace_id`.
+- The operator page (`/fr/operateur`, KRB-287) shows the operator, and nobody else, counts of accounts and sign-ups, each organization with its owner's name and e-mail, members, reports and plan, the purchases of the last 90 days and the AI cost. Never report content. Only accounts in `private.operators` whose session passed an authenticator app code (`aal2`) get data, through `SECURITY DEFINER` functions, without the service role. Each view is logged in `private.audit_events`. See [`docs/operations/operator-page.md`](../operations/operator-page.md).
 - Secrets live in Vercel and GitHub environment variables, one value per environment, never in the repository. CI fails on a `NEXT_PUBLIC_*` name that looks like a secret.
 - Security headers on every page: Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy (`next.config.mjs`).
 - The service worker never caches Supabase or `/api/` responses, nor the auth and invitation pages.

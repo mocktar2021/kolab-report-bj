@@ -1301,6 +1301,121 @@
     "joined": "Vous êtes membre de cet espace de travail.",
     "open": "Ouvrir l'espace"
   },
+  "Operator": {
+    "metaTitle": "Page opérateur",
+    "title": "Page opérateur",
+    "subtitle": "Inscriptions, organisations, paiements et coût de l'IA sur toute la plateforme, en lecture seule. Les jours sont comptés en UTC.",
+    "error": "Impossible de charger les données. Rechargez la page dans un instant.",
+    "enrol": {
+      "title": "Double authentification requise",
+      "description": "Cette page demande un code de votre application d'authentification. Configurez-la d'abord sur la page de votre compte.",
+      "link": "Configurer la double authentification"
+    },
+    "code": {
+      "title": "Code de vérification",
+      "description": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+      "label": "Code",
+      "submit": "Vérifier",
+      "hint": "Le code change toutes les 30 secondes.",
+      "errors": {
+        "invalidCode": "Ce code ne correspond pas. Saisissez le code affiché en ce moment.",
+        "generic": "La vérification a échoué. Réessayez dans un instant."
+      }
+    },
+    "summary": {
+      "title": "En bref",
+      "accounts": "Comptes",
+      "accountsHint": "{count, plural, =0 {Toutes les adresses sont confirmées} one {# adresse non confirmée} other {# adresses non confirmées}}",
+      "signups": "Inscriptions sur {days} jours",
+      "organizations": "Organisations",
+      "paid": "Payé ce mois-ci",
+      "paidHint": "Achats payés depuis le 1er du mois",
+      "blocked": "Achats à regarder",
+      "blockedHint": "{stuck} en attente depuis plus d'une heure, {review} à vérifier",
+      "aiCost": "Coût de l'IA sur {days} jours",
+      "aiCostHint": "Brouillons, modèles et imports de plan",
+      "blockedNotice": "Des achats attendent depuis plus d'une heure ou sont à vérifier.",
+      "runbook": "Voir la marche à suivre"
+    },
+    "signups": {
+      "title": "Inscriptions sur {days} jours",
+      "description": "Nouveaux comptes par jour. Les jours sans inscription ne sont pas listés.",
+      "empty": "Aucune inscription sur la période.",
+      "day": "Jour",
+      "accounts": "Comptes"
+    },
+    "ai": {
+      "daysTitle": "IA sur {days} jours",
+      "daysDescription": "Brouillons de section et coût estimé par jour. Le coût compte aussi les modèles rédigés avec l'IA et les imports de plan.",
+      "daysEmpty": "Aucun appel à l'IA sur la période.",
+      "day": "Jour",
+      "drafts": "Brouillons",
+      "cost": "Coût",
+      "topTitle": "Les {count} organisations qui coûtent le plus ce mois-ci",
+      "topDescription": "Coût de l'IA depuis le 1er du mois.",
+      "topEmpty": "Aucun appel à l'IA ce mois-ci.",
+      "organization": "Organisation"
+    },
+    "organizations": {
+      "title": "Organisations",
+      "description": "Les plus récentes d'abord, 500 au plus.",
+      "filterLabel": "Filtrer les organisations",
+      "filters": {
+        "toutes": "Toutes",
+        "essai": "En essai",
+        "payantes": "Payantes",
+        "lecture-seule": "Lecture seule"
+      },
+      "empty": "Aucune organisation pour ce filtre.",
+      "name": "Organisation",
+      "createdOn": "Créée le {date}",
+      "owner": "Propriétaire",
+      "noOwner": "Aucun",
+      "members": "Membres",
+      "reports": "Rapports",
+      "lastActivity": "Dernière activité",
+      "noActivity": "Aucune",
+      "plan": {
+        "title": "Offre",
+        "trial": "Essai",
+        "independant": "Indépendant",
+        "cabinet": "Cabinet",
+        "institution": "Institution",
+        "mission": "Pass Mission",
+        "launch": "Période de lancement",
+        "granted": "{plan}, accordée",
+        "readOnly": "Lecture seule",
+        "none": "Aucune offre",
+        "until": "Jusqu'au {date}",
+        "graceUntil": "Terminée le {date}, délai de grâce en cours"
+      }
+    },
+    "payments": {
+      "title": "Paiements sur {days} jours",
+      "description": "Les plus récents d'abord, 500 au plus. Montants TTC en FCFA.",
+      "empty": "Aucun achat sur la période.",
+      "date": "Date",
+      "organization": "Organisation",
+      "deletedOrganization": "Organisation supprimée",
+      "offer": "Offre",
+      "amount": "Montant",
+      "method": {
+        "title": "Moyen",
+        "fedapay": "FedaPay",
+        "bank_transfer": "Virement",
+        "manual": "Manuel"
+      },
+      "status": {
+        "title": "Statut",
+        "pending": "En attente",
+        "paid": "Payé",
+        "expired": "Expiré",
+        "refunded": "Remboursé",
+        "review": "À vérifier"
+      },
+      "paidOn": "Payé le {date}"
+    }
+  },
   "Account": {
     "metaTitle": "Mon compte",
     "title": "Mon compte",
@@ -1342,6 +1457,25 @@
         "forbidden": "Seul le propriétaire de l'organisation peut la transférer.",
         "notEligible": "Cette personne doit être propriétaire d'un espace de travail de l'organisation.",
         "generic": "Le transfert n'a pas abouti. Réessayez dans un instant."
+      }
+    },
+    "twoFactor": {
+      "title": "Double authentification",
+      "description": "La page opérateur demande un code de votre application d'authentification, comme Google Authenticator, 1Password ou Authy. Seuls les opérateurs voient ce réglage.",
+      "start": "Configurer l'application",
+      "stepScan": "Scannez le QR code avec votre application, ou saisissez la clé ci-dessous.",
+      "stepCode": "Saisissez le code à 6 chiffres qu'elle affiche.",
+      "qrAlt": "QR code à scanner avec votre application d'authentification",
+      "secretLabel": "Clé à saisir si le scan ne marche pas",
+      "codeLabel": "Code à 6 chiffres",
+      "confirm": "Activer",
+      "otherSessions": "À l'activation, vos autres sessions sont déconnectées.",
+      "active": "La double authentification est active.",
+      "openOperatorPage": "Ouvrir la page opérateur",
+      "errors": {
+        "invalidCode": "Ce code ne correspond pas. Saisissez le code affiché en ce moment.",
+        "notAllowed": "Ce réglage est réservé aux opérateurs.",
+        "generic": "La configuration a échoué. Réessayez dans un instant."
       }
     },
     "delete": {

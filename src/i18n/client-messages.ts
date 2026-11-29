@@ -56,6 +56,8 @@ export const CLIENT_MESSAGE_SCOPES = {
   report: ["Report", "ReportExport", "ReportStatus", "SectionImages", "SectionStatus", "Workspaces"],
   /** /fr/rapports/[id]/importer-le-plan: reading a plan and its preview (KRB-196). */
   planImport: ["PlanImport"],
+  /** /fr/operateur: the code of the authenticator app (KRB-287). */
+  operator: ["Operator.code"],
   /** The organization's billing page, its billing details form and the payment return page. */
   billing: ["Billing.checkout", "Billing.offers", "Billing.page.details", "Billing.return"],
 } as const satisfies Record<string, readonly string[]>;
