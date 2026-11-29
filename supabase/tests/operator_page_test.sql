@@ -42,9 +42,15 @@ insert into public.ai_generations (workspace_id, section_id, requested_by, promp
 values (pg_temp.id('w1'), pg_temp.id('s1'), pg_temp.id('expert'), pg_temp.id('p_global'), 'section_draft',
   1, 'mock', 'mock', 100, 'succeeded', '{"content": "Brouillon confidentiel"}', 0.25, now());
 
--- What the summary must say, counted as postgres.
+-- The fixtures insert users without created_at, which Supabase Auth
+-- always sets. Two of them signed up today.
+update auth.users set created_at = now() where id in (pg_temp.id('owner'), pg_temp.id('stranger'));
+
+-- What the page must say, counted as postgres.
 create temp table expected as
 select
+  (select count(*) from auth.users
+    where (created_at at time zone 'utc')::date >= (now() at time zone 'utc')::date - 29) as signups_30,
   (select count(*) from auth.users) as total_accounts,
   (select count(*) from auth.users where email_confirmed_at is null) as unconfirmed_accounts,
   (select count(*) from public.organizations) as organizations,
@@ -91,7 +97,8 @@ select results_eq(
   $$select total_accounts, unconfirmed_accounts, organizations, paid::bigint, stuck, review from expected$$,
   'the summary counts accounts, organizations and purchases');
 select is((select count(*) from public.operator_signups(30)), 30::bigint, 'one row per day for 30 days');
-select ok((select sum(accounts) from public.operator_signups(30)) >= 7, 'with the fixture sign-ups of today');
+select is((select sum(accounts)::bigint from public.operator_signups(30)), (select signups_30 from expected),
+  'with every sign-up of the 30 days, the two of today included');
 select results_eq(
   $$select owner_email, members, reports from public.operator_organizations()
     where organization_id = pg_temp.id('org_a')$$,
