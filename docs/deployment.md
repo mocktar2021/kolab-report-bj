@@ -304,7 +304,7 @@ Cloudflare Web Analytics counts page views of the public pages: landing, pricing
 
 1. Merge to `master`. CI runs, then `deploy.yml` applies the migrations to staging, deploys staging and runs the smoke tests on it. Check it.
 2. Tag the commit: `git tag v0.3.0 <sha> && git push origin v0.3.0`. Or run **Deploy** by hand with target `production` from `master`.
-3. The **Check the release** job refuses a commit that is not on `master` or whose CI is not green, and lists the migrations added since the previous tag in the run summary.
+3. The **Check the release** job refuses a commit that is not on `master` or whose CI is not green, and lists the migrations added since the previous tag in the run summary. For the lint and end-to-end checks it reads the latest finished run on that commit and ignores the nightly runs that skipped them, so a commit tagged days after its merge still passes.
 4. The production job applies the migrations to production, then builds with the production settings and deploys. With required reviewers turned on, it first waits for your approval in the run.
 5. The smoke tests run on production. When they fail, the run fails: [`docs/operations/smoke-tests.md`](operations/smoke-tests.md#when-it-fails) says what to check, and when to roll back.
 
