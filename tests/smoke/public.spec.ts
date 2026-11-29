@@ -55,6 +55,10 @@ test.describe("public pages", { tag: "@public" }, () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Une section par expert.");
     await expect(page.getByRole("link", { name: "Se connecter" }).first()).toBeVisible();
+    // New visitors start the free trial from the hero, not sign-in (KRB-286).
+    const trial = page.getByRole("link", { name: "Commencer l'essai gratuit" }).first();
+    await expect(trial).toBeVisible();
+    await expect(trial).toHaveAttribute("href", "/fr/inscription");
   });
 
   test("the root redirects to /fr", async ({ page }) => {

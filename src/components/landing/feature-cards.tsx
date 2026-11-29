@@ -268,7 +268,7 @@ export function FeatureCards() {
           description={t("ai.description")}
           action={
             <Button asChild shape="pill" className="h-11 px-6">
-              <Link href="/connexion">{t("ai.cta")}</Link>
+              <Link href="/inscription">{t("ai.cta")}</Link>
             </Button>
           }
           visual={<AiVisual />}

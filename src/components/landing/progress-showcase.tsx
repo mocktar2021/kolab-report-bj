@@ -147,7 +147,7 @@ export function ProgressShowcase() {
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lead text-muted-foreground">{t("subtitle")}</p>
           <Button asChild shape="pill" className="mt-8 h-11 px-6">
-            <Link href="/connexion">{t("cta")}</Link>
+            <Link href="/inscription">{t("cta")}</Link>
           </Button>
         </FadeIn>
 
