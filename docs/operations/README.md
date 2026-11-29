@@ -9,6 +9,7 @@ Runbooks for running KolabReport in production: what watches it, what backs it u
 | [`backups.md`](backups.md) | What Supabase backs up per plan, our RPO and RTO, the nightly database dump and Storage copy, the restore drill and its log |
 | [`monitoring.md`](monitoring.md) | Logs, Sentry, the uptime check on `/api/health` and its alert routing, the Supabase advisors, the database metrics and the billing job |
 | [`smoke-tests.md`](smoke-tests.md) | The smoke tests after each deploy: what they check, the smoke account and workspace to set up, what a run leaves behind, what to do when they fail |
+| [`operator-page.md`](operator-page.md) | The read-only operator page `/fr/operateur`: who gets in, adding yourself as operator, the authenticator app, what each block means and the audit of views (KRB-287) |
 
 Scheduled jobs that support these pages:
 

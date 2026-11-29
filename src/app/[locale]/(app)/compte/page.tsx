@@ -13,10 +13,12 @@ import {
   type DeletionBlocker,
 } from "@/lib/account/blockers";
 import { getAccountOverview } from "@/lib/account/server";
+import { isOperator, verifiedTotpFactorId } from "@/lib/operator/server";
 import { getCurrentProfile } from "@/lib/supabase/user";
 import { DeleteAccount } from "./delete-account";
 import { NameForm } from "./name-form";
 import { TransferForm } from "./transfer-form";
+import { TwoFactor } from "./two-factor";
 
 // Per-user data behind auth: never prerender or cache.
 export const dynamic = "force-dynamic";
@@ -44,7 +46,9 @@ export default async function AccountPage({
   // The (app) layout already sends signed-out visitors to the sign-in page.
   const profile = await getCurrentProfile();
   if (!profile) notFound();
-  const overview = await getAccountOverview(profile.id);
+  const [overview, operator] = await Promise.all([getAccountOverview(profile.id), isOperator()]);
+  // Only operators see the authenticator app block (KRB-287).
+  const totpFactorId = operator ? await verifiedTotpFactorId() : null;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-500">
@@ -79,6 +83,20 @@ export default async function AccountPage({
           </dd>
         </dl>
       </section>
+
+      {operator ? (
+        <section
+          id="double-authentification"
+          aria-labelledby="two-factor-title"
+          className="surface-card mt-6 scroll-mt-20 rounded-2xl border p-5 shadow-sm sm:p-6"
+        >
+          <h2 id="two-factor-title" className="font-medium">
+            {t("twoFactor.title")}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("twoFactor.description")}</p>
+          <TwoFactor enrolled={totpFactorId !== null} />
+        </section>
+      ) : null}
 
       <section
         aria-labelledby="data-title"

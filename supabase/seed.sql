@@ -13,6 +13,7 @@
 --   rachida.yessoufou@kolabreport.test   Rachida Yessoufou   expert
 --   sylvain.kouagou@kolabreport.test     Sylvain Kouagou     expert
 --   prudence.ahouansou@kolabreport.test  Prudence Ahouansou  viewer
+--   operateur@kolabreport.test           Odile Opératrice    operator (KRB-287), no workspace
 --
 -- They share one organization, one workspace and one draft report with 8
 -- sections: 2 completed, 2 in progress, 4 not started, 2 of them unassigned.
@@ -30,7 +31,7 @@
 -- transaction, so a failure leaves nothing behind.
 --
 -- Ids:
---   5eed0000-0000-4000-8000-0000000000NN  auth users (01 to 05)
+--   5eed0000-0000-4000-8000-0000000000NN  auth users (01 to 06)
 --   5eed0000-0000-4000-8000-0000000001NN  their e-mail identities
 --   5eed0000-0000-4000-8000-000000000201  organization
 --   5eed0000-0000-4000-8000-000000000301  workspace
@@ -67,7 +68,8 @@ from (values
   ('5eed0000-0000-4000-8000-000000000002'::uuid, 'koffi.agossou@kolabreport.test', 'Koffi Agossou'),
   ('5eed0000-0000-4000-8000-000000000003'::uuid, 'rachida.yessoufou@kolabreport.test', 'Rachida Yessoufou'),
   ('5eed0000-0000-4000-8000-000000000004'::uuid, 'sylvain.kouagou@kolabreport.test', 'Sylvain Kouagou'),
-  ('5eed0000-0000-4000-8000-000000000005'::uuid, 'prudence.ahouansou@kolabreport.test', 'Prudence Ahouansou')
+  ('5eed0000-0000-4000-8000-000000000005'::uuid, 'prudence.ahouansou@kolabreport.test', 'Prudence Ahouansou'),
+  ('5eed0000-0000-4000-8000-000000000006'::uuid, 'operateur@kolabreport.test', 'Odile Opératrice')
 ) as u (id, email, full_name)
 on conflict (id) do nothing;
 
@@ -82,7 +84,8 @@ from (values
   ('5eed0000-0000-4000-8000-000000000102'::uuid, '5eed0000-0000-4000-8000-000000000002'::uuid),
   ('5eed0000-0000-4000-8000-000000000103'::uuid, '5eed0000-0000-4000-8000-000000000003'::uuid),
   ('5eed0000-0000-4000-8000-000000000104'::uuid, '5eed0000-0000-4000-8000-000000000004'::uuid),
-  ('5eed0000-0000-4000-8000-000000000105'::uuid, '5eed0000-0000-4000-8000-000000000005'::uuid)
+  ('5eed0000-0000-4000-8000-000000000105'::uuid, '5eed0000-0000-4000-8000-000000000005'::uuid),
+  ('5eed0000-0000-4000-8000-000000000106'::uuid, '5eed0000-0000-4000-8000-000000000006'::uuid)
 ) as i (id, user_id)
 join auth.users u on u.id = i.user_id
 on conflict (provider_id, provider) do nothing;
@@ -294,5 +297,14 @@ select
 from public.organizations o
 where o.id = '5eed0000-0000-4000-8000-000000000201'
 on conflict (id) do nothing;
+
+-- -----------------------------------------------------------------------------
+-- Operator (KRB-287)
+-- -----------------------------------------------------------------------------
+-- The test operator of the e2e tests. Staging and production never get this
+-- row: the operator adds their own account there (docs/operations/operator-page.md).
+insert into private.operators (user_id, note)
+values ('5eed0000-0000-4000-8000-000000000006', 'Opératrice de test, seed local')
+on conflict (user_id) do nothing;
 
 commit;
