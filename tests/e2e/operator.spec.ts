@@ -61,13 +61,15 @@ test("a customer gets the 404 page and no operator data", async ({ page }) => {
   await expect(page).not.toHaveTitle(/opérateur/i);
 
   await page.goto("/fr/compte");
-  await expect(page.getByRole("heading", { name: "Mon compte" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Double authentification" })).toHaveCount(0);
 });
 
 test("the operator sets up the app, then needs a code for the page", async ({ page, browser }) => {
   test.setTimeout(150_000);
   await removeOperatorFactors();
+  // A new organization, so it is among the 500 newest the page lists.
+  await createWorkspaceFor(await createTestUser("Ophélie Organisation"), "Opérateur Ouidah");
 
   await signIn(page, OPERATOR);
   await page.goto("/fr/operateur");
@@ -86,19 +88,19 @@ test("the operator sets up the app, then needs a code for the page", async ({ pa
   expect(secret).toMatch(/^[A-Z2-7]+=*$/);
 
   await page.getByLabel("Code à 6 chiffres").fill("000000");
-  await page.getByRole("button", { name: "Activer" }).click();
+  await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(page.getByText("Ce code ne correspond pas.")).toBeVisible();
 
   let step = totpStep();
   await page.getByLabel("Code à 6 chiffres").fill(totpCode(secret, step));
-  await page.getByRole("button", { name: "Activer" }).click();
+  await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(page.getByText("La double authentification est active.")).toBeVisible();
 
   // The set-up raised this session to aal2: the page opens at once.
   await page.getByRole("link", { name: "Ouvrir la page opérateur" }).click();
   await page.waitForURL(/\/fr\/operateur$/);
   await expect(page.getByRole("heading", { name: "Organisations", exact: true })).toBeVisible();
-  await expect(page.getByRole("cell", { name: /Cabinet Sèdo Conseil/ })).toBeVisible();
+  await expect(page.getByRole("cell", { name: /Cabinet Opérateur Ouidah/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Paiements sur 90 jours" })).toBeVisible();
 
   // A new sign-in starts at aal1: the code comes first.
@@ -110,12 +112,12 @@ test("the operator sets up the app, then needs a code for the page", async ({ pa
   await expect(other.getByRole("heading", { name: "Organisations", exact: true })).toHaveCount(0);
 
   await other.getByLabel("Code", { exact: true }).fill("000000");
-  await other.getByRole("button", { name: "Vérifier" }).click();
+  await other.getByRole("button", { name: "Vérifier", exact: true }).click();
   await expect(other.getByText("Ce code ne correspond pas.")).toBeVisible();
 
   step = await nextTotpStep(step);
   await other.getByLabel("Code", { exact: true }).fill(totpCode(secret, step));
-  await other.getByRole("button", { name: "Vérifier" }).click();
+  await other.getByRole("button", { name: "Vérifier", exact: true }).click();
   await expect(other.getByRole("heading", { name: "Organisations", exact: true })).toBeVisible();
   await expect(other.getByRole("link", { name: "En essai" })).toBeVisible();
   await expectNoAxeViolations(other, "operator page");
