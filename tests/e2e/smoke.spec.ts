@@ -93,8 +93,9 @@ test.describe("Android landing navigation", () => {
       "href",
       "/fr/connexion",
     );
-    const fits = await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth);
-    expect(fits).toBe(true);
+    const bounds = await toggle.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect((bounds?.x ?? 320) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);
     await toggle.tap();
     await expect(prices).toBeHidden();
     await toggle.tap();

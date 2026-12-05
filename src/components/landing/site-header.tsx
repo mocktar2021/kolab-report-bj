@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
@@ -11,6 +11,11 @@ import { Link } from "@/i18n/navigation";
 const navLinkClass =
   "rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const mobileLinkClass = `${navLinkClass} flex min-h-11 items-center`;
+
+function closeMobileNavigation(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.currentTarget.closest("details")?.removeAttribute("open");
+}
 
 /** True once the page has scrolled past the top few pixels. */
 function useScrolled(threshold = 8) {
@@ -78,31 +83,24 @@ export function SiteHeader({ sectionBase = "" }: { sectionBase?: string }) {
               <Menu aria-hidden="true" className="size-5" />
               <span className="sr-only">{t("menu")}</span>
             </summary>
-            <ul
-              className="absolute inset-x-4 top-full grid gap-1 rounded-xl border border-border bg-background p-2 shadow-lg sm:inset-x-6"
-              onClick={(event) => {
-                if (event.target instanceof Element && event.target.closest("a")) {
-                  event.currentTarget.closest("details")?.removeAttribute("open");
-                }
-              }}
-            >
+            <ul className="absolute inset-x-4 top-full grid gap-1 rounded-xl border border-border bg-background p-2 shadow-lg sm:inset-x-6">
               <li>
-                <a href={featuresHref} className={mobileLinkClass}>
+                <a href={featuresHref} className={mobileLinkClass} onClick={closeMobileNavigation}>
                   {t("features")}
                 </a>
               </li>
               <li>
-                <a href={faqHref} className={mobileLinkClass}>
+                <a href={faqHref} className={mobileLinkClass} onClick={closeMobileNavigation}>
                   {t("faq")}
                 </a>
               </li>
               <li>
-                <Link href="/tarifs" className={mobileLinkClass}>
+                <Link href="/tarifs" className={mobileLinkClass} onClick={closeMobileNavigation}>
                   {t("pricing")}
                 </Link>
               </li>
               <li>
-                <Link href="/connexion" className={mobileLinkClass}>
+                <Link href="/connexion" className={mobileLinkClass} onClick={closeMobileNavigation}>
                   {t("signIn")}
                 </Link>
               </li>
