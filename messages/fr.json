@@ -27,6 +27,7 @@
     "nav": {
       "label": "Navigation principale",
       "home": "KolabReport, accueil",
+      "menu": "Menu principal",
       "features": "Fonctionnalités",
       "faq": "Questions fréquentes",
       "pricing": "Tarifs",
