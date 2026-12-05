@@ -72,8 +72,10 @@ test("public pages send the security headers and break no CSP rule", async ({ pa
 
 test.describe("Android landing navigation", () => {
   test.use({
-    ...devices["Pixel 7"],
+    userAgent: devices["Pixel 7"].userAgent,
     viewport: { width: 320, height: 740 },
+    isMobile: true,
+    hasTouch: true,
     javaScriptEnabled: false,
   });
 
